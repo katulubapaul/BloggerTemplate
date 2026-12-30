@@ -357,6 +357,9 @@ def check_includes(root, parents, report):
             own = {i.get("id") for i in widget if is_b(i, "includable")}
             ok = own | markups.get(wtype, set()) | common | COMMON_BUILTINS | TYPE_BUILTINS.get(wtype, set())
             where = f"widget {widget.get('id')}"
+            if name in markups.get(wtype, set()) and name not in own | common and name != "main":
+                report.warn(f"<b:include name='{name}'> in {where} only exists in the {wtype} default markup; "
+                            "existing widgets may not see it. Put it in the Common default markup")
         elif markup is not None:
             types = markup.get("type", "").split(",")
             ok = set(common) | COMMON_BUILTINS | UNIVERSAL_INCLUDABLES

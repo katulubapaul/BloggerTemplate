@@ -6,6 +6,33 @@ All notable changes to INKORA are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-30
+
+### Added
+
+- Every standard Blogger gadget is styled to match the theme in every section: Text, HTML/JavaScript, Image,
+  Search, Popular Posts, Featured Post, Labels (list and cloud), Link List, Pages, List, Blog Archive (all three
+  styles), Profile (single and team), Contact Form, Subscribe, Blog List, Feed, Pageviews, Translate, Wikipedia,
+  Followers, AdSense, Report Abuse and Blogger button.
+- New gadget areas: *Top bar: announcement*, *Full width: below the header* and *Full width: above the footer* on
+  every page. They take no space until you add a gadget.
+- Gadgets can now be added to the featured-article area, the footer about area and the footer copyright area.
+- *Footer: copyright* gadget (HTML/JavaScript) for your own copyright line; `[auto]` keeps the automatic one.
+- *Theme credit in the footer* option in the Theme Designer.
+- A Link List can replace the Pages gadget as the main menu.
+- Featured Post, Popular Posts, Labels and Profile gadgets added later in Layout get INKORA's design; a Featured
+  Post outside the homepage hero area is shown as a card.
+- The design preview has a gadget gallery (`documentation/preview/gadgets.html`).
+
+### Changed
+
+- INKORA follows the **Blog Posts** gadget's post options in Layout: author, date, labels, share buttons, comment
+  count and location are shown or hidden as you set them.
+- Interface text (Home, Older Posts, Share, Search, Latest Posts, Keep reading…) now comes from Blogger, in the
+  language set in **Settings › Language and formatting**.
+- Label gadgets respect the *List* or *Cloud* display setting.
+- The validator warns when a gadget relies on includables found only in a type's default markup.
+
 ## [1.0.1] - 2026-12-30
 
 ### Fixed
@@ -50,6 +77,7 @@ First public release.
 - Tools: `build.py` (inline assets), `validate.py` (Blogger save rules), `preview.py` (static design preview).
 - Documentation: installation, customization, features and development guides.
 
-[Unreleased]: https://github.com/katulubapaul/BloggerTemplate/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/katulubapaul/BloggerTemplate/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/katulubapaul/BloggerTemplate/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/katulubapaul/BloggerTemplate/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/katulubapaul/BloggerTemplate/releases/tag/v1.0.0

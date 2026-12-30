@@ -69,10 +69,17 @@ than an empty box, and an image that fails to load hides its frame.
 Profile (About), Popular Posts (numbered, with the first image), Labels (pills with counts) and Blog Archive
 (drop-down). Any other gadget can be added. On articles the sidebar is hidden unless you turn it on.
 
+## Gadgets
+
+INKORA has twelve areas for gadgets, including three that appear on every page only when they hold a gadget (top
+announcement bar, below the header, above the footer). Every standard Blogger gadget is styled in every area, and
+INKORA follows the Blog Posts gadget's post options (author, date, labels, share, comments, location). See
+[customization](customization.md#where-you-can-add-gadgets).
+
 ## Footer
 
-Blog title, an editable "about" text, link columns with automatic social icons, the year and blog title,
-Blogger's attribution line and the theme credit.
+Blog title, an editable "about" area, link columns with automatic social icons, an editable copyright line,
+Blogger's attribution line and an optional theme credit.
 
 ## Accessibility
 

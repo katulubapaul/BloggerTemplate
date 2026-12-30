@@ -158,7 +158,7 @@ def date_meta(p):
     return f"<div class='ink-meta'><time datetime='{p['iso']}'>{p['date']}</time></div>"
 
 
-def sidebar():
+def sidebar(extra=""):
     popular = "".join(
         f"<li class='ink-popular__item'>"
         + (f"<a aria-hidden='true' class='ink-popular__thumb' href='post.html' tabindex='-1'><img alt='' src='{img_url(p['img'])}' width='640' height='427'/></a>" if i == 0 else "")
@@ -167,7 +167,7 @@ def sidebar():
     tags = "".join(f"<li><a class='ink-tag' href='label.html'>{n}<span class='ink-tag__count'>{c}</span></a></li>"
                    for n, c in [("Culture", 14), ("Design", 11), ("Ideas", 9), ("Technology", 8), ("Travel", 5), ("Interviews", 3)])
     return f"""
-<aside aria-label='Sidebar' class='ink-sidebar'><div class='section' id='ink-sidebar'>
+<aside aria-label='Sidebar' class='ink-sidebar'><div class='ink-gadgets section' id='ink-sidebar'>
   <div class='widget Profile' id='Profile1'><h2 class='ink-widget-title'>About</h2>
     <div class='ink-profile'><div class='ink-profile__head'><span class='ink-avatar ink-avatar--lg'>{icon('user')}</span>
       <div><p class='ink-profile__name'>The INKORA Review</p></div></div>
@@ -176,10 +176,11 @@ def sidebar():
   <div class='widget PopularPosts' id='PopularPosts1'><h2 class='ink-widget-title'>Most read</h2><ol class='ink-popular'>{popular}</ol></div>
   <div class='widget Label' id='Label1'><h2 class='ink-widget-title'>Topics</h2><ul class='ink-tags'>{tags}</ul></div>
   <div class='widget BlogArchive' id='BlogArchive1'><h2>Archive</h2><div class='widget-content'><select aria-label='Archive'><option>Select month</option><option>December 2026 (6)</option><option>November 2026 (9)</option></select></div></div>
+{extra}
 </div></aside>"""
 
 
-def page(title, body_class, main, hero="", topics="", progress=False, extra_head="", tagline=TAGLINE):
+def page(title, body_class, main, hero="", topics="", progress=False, extra_head="", tagline=TAGLINE, sidebar_extra="", top="", bottom="", announcement="", footer_extra=""):
     nav_items = [("Home", "index.html"), ("Technology", "label.html"), ("Culture", "label.html"), ("Design", "label.html"), ("Ideas", "label.html"), ("About", "post.html")]
     current = " class='is-current'"
     nav = "".join(f"<li{current if t == 'Home' and 'ink-home' in body_class else ''}><a href='{u}'>{t}</a></li>" for t, u in nav_items)
@@ -204,7 +205,8 @@ def page(title, body_class, main, hero="", topics="", progress=False, extra_head
 </head>
 <body class='{body_class} ink-sticky'>
 <div class='ink-shell'>
-<a class='ink-skip' href='#ink-main'>Skip to content</a>
+<a class='ink-skip' href='#ink-main'>Skip to main content</a>
+{announcement}
 {"<div aria-hidden='true' class='ink-progress'></div>" if progress else ""}
 <header class='ink-header' role='banner'>
   <div class='ink-container ink-header__bar'>
@@ -226,24 +228,27 @@ def page(title, body_class, main, hero="", topics="", progress=False, extra_head
 </header>
 <div aria-hidden='true' class='ink-backdrop'></div>
 <main class='ink-main' id='ink-main' tabindex='-1'>
+{top}
 {hero}
   <div class='ink-container'><div class='ink-layout ink-layout--sidebar'>
-    <div class='ink-primary'><div class='ink-posts-section section' id='ink-main-section'><div class='widget Blog' id='Blog1'>{main}</div></div></div>
-    {sidebar()}
+    <div class='ink-primary'><div class='ink-posts-section ink-gadgets section' id='ink-main-section'><div class='widget Blog' id='Blog1'>{main}</div></div></div>
+    {sidebar(sidebar_extra)}
   </div></div>
   {topics}
 </main>
+{bottom}
 <footer class='ink-footer' role='contentinfo'><div class='ink-container'>
   <div class='ink-footer__grid'>
     <div class='ink-footer__intro'><a class='ink-footer__brand' href='index.html'>{BLOG}</a>
-      <div class='ink-footer__about'><div class='section'><div class='widget HTML'><div class='widget-content'>{TAGLINE} Essays, reporting and notes on technology, design and the way we live.</div></div></div></div></div>
-    <div class='ink-footer__cols'><div class='section' id='ink-footer-links'>
+      <div class='ink-footer__about'><div class='ink-gadgets section' id='ink-footer-about'><div class='widget HTML'><div class='widget-content'>{TAGLINE} Essays, reporting and notes on technology, design and the way we live.</div></div></div></div></div>
+    <div class='ink-footer__cols'><div class='ink-gadgets section' id='ink-footer-links'>
       <div class='widget LinkList' id='LinkList1'><h2 class='ink-widget-title'>Explore</h2><ul class='ink-links'><li><a href='index.html'><span>Home</span></a></li><li><a href='search.html'><span>All articles</span></a></li><li><a href='post.html'><span>About</span></a></li><li><a href='#'><span>Contact</span></a></li></ul></div>
       <div class='widget LinkList' id='LinkList2'><h2 class='ink-widget-title'>Follow</h2><ul class='ink-links'>{social}</ul></div>
+      {footer_extra}
     </div></div>
   </div>
   <div class='ink-footer__bottom'>
-    <p class='ink-footer__copy'>© <span data-ink-year=''></span> {BLOG}</p>
+    <div class='section' id='ink-footer-bottom'><div class='widget HTML' id='HTML901'><p class='ink-footer__copy'>© <span data-ink-year=''></span> {BLOG}</p></div></div>
     <div class='section'><div class='widget Attribution'><div class='widget-content'><div class='blogger'><a href='#' rel='nofollow'>Powered by Blogger</a></div></div></div></div>
     <p class='ink-footer__credit'>Theme: <a href='https://github.com/katulubapaul/BloggerTemplate'>INKORA</a></p>
   </div>
@@ -404,7 +409,7 @@ LEGACY_GADGETS = """
 <div class='widget BlogSearch' id='BlogSearch1'><h3 class='title'>Search This Blog</h3><div class='widget-content'><div id='BlogSearch1_form'><form action='search.html'><table class='gsc-search-box'><tbody><tr><td class='gsc-input'><input autocomplete='off' class='gsc-input' name='q' size='10' title='search' type='text' value=''/></td><td class='gsc-search-button'><input class='gsc-search-button' title='search' type='submit' value='Search'/></td></tr></tbody></table></form></div></div></div>
 <div class='widget Image' id='Image1'><h2>About me</h2><div class='widget-content'><img alt='' height='200' src='images/cover-6.svg' width='300'/><br/><span class='caption'>Hi there, I write about ICT, books and lessons.</span></div></div>
 <div class='widget LinkList' id='LinkList9'><h2>Labels</h2><div class='widget-content'><ul><li><a href='#'>Home</a></li><li><a href='#'>Book Reviews</a></li><li><a href='#'>Lessons</a></li></ul></div></div>
-<div class='widget PopularPosts' id='PopularPosts2'><h2>Popular Posts</h2><div class='widget-content popular-posts'><ul><li><div class='item-thumbnail-only'><div class='item-thumbnail'><a href='#'><img alt='' src='images/cover-2.svg'/></a></div><div class='item-title'><a href='#'>Why the best cities are built for walking</a></div></div></li><li></li></ul></div></div>
+<div class='widget PopularPosts' id='PopularPosts2'><h2>Popular Posts</h2><div class='widget-content popular-posts'><ul><li><div class='item-thumbnail-only'><div class='item-thumbnail'><a href='#'><img alt='Why the best cities are built for walking' src='images/cover-2.svg'/></a></div><div class='item-title'><a href='#'>Why the best cities are built for walking</a></div></div></li><li></li></ul></div></div>
 <div class='widget BlogArchive' id='BlogArchive2'><h2>Archive</h2><div class='widget-content'><ul class='flat'><li class='archivedate'><a class='post-count-link' href='#'>February 2025</a><span class='post-count'>1</span></li></ul></div></div>
 """
 
@@ -421,6 +426,55 @@ def existing_blog():
     return page(f"{BLOG}", "ink-home ink-list", main, hero=hero, tagline=tagline)
 
 
+# Blogger's own markup for each standard gadget (what a gadget looks like when the theme does not replace it).
+G = {
+ "Text": "<div class='widget Text' id='Text1'><h3 class='title'>Text</h3><div class='widget-content'>Short notes on <b>writing</b>, posted every week. <a href='#'>Read the archive</a>.</div></div>",
+ "HTML": "<div class='widget HTML' id='HTML5'><h3 class='title'>HTML/JavaScript</h3><div class='widget-content'><p>Any HTML the owner pastes, such as a newsletter form or an embed.</p><p><a href='#'>A plain link</a></p></div></div>",
+ "Image": "<div class='widget Image' id='Image1'><h3 class='title'>Image</h3><div class='widget-content'><a class='ink-image' href='#'><img alt='An image gadget with a caption and a link.' height='800' src='images/cover-5.svg' width='1200'/></a><p class='caption'>An image gadget with a caption and a link.</p></div></div>",
+ "BlogSearch": "<div class='widget BlogSearch' id='BlogSearch1'><h3 class='title'>Search This Blog</h3><div class='widget-content' role='search'><form action='search.html' target='_top'><div class='search-input'><input aria-label='Search this blog' autocomplete='off' name='q' placeholder='Search this blog' value=''/></div><input class='search-action' type='submit' value='Search'/></form></div></div>",
+ "BlogSearchOld": "<div class='widget BlogSearch' id='BlogSearch2'><h2 class='title'>Search (classic)</h2><div class='widget-content'><div id='BlogSearch2_form'><form action='search.html'><table class='gsc-search-box'><tbody><tr><td class='gsc-input'><input autocomplete='off' class='gsc-input' name='q' size='10' title='search' type='text' value=''/></td><td class='gsc-search-button'><input class='gsc-search-button' title='search' type='submit' value='Search'/></td></tr></tbody></table></form></div></div></div>",
+ "PopularPosts": "<div class='widget PopularPosts' id='PopularPosts3'><h3 class='title'>Popular Posts (Blogger markup)</h3><div class='widget-content popular-posts'><ul><li><div class='item-content'><div class='item-thumbnail'><a href='#'><img alt='Why the best cities are built for walking' src='images/cover-2.svg'/></a></div><div class='item-title'><a href='#'>Why the best cities are built for walking</a></div><div class='item-snippet'>From Kampala to Copenhagen, the streets people love share a few traits.</div></div></li><li><div class='item-content'><div class='item-title'><a href='#'>Notes on building small, durable software</a></div></div></li></ul></div></div>",
+ "Label": "<div class='widget Label' id='Label2'><h3 class='title'>Labels (list)</h3><div class='widget-content list-label-widget-content'><ul class='ink-label-list'><li><a class='ink-label-list__link' href='#'><span>Book Reviews</span><span class='ink-tag__count'>4</span></a></li><li><a class='ink-label-list__link' href='#'><span>Lessons</span><span class='ink-tag__count'>2</span></a></li><li><a class='ink-label-list__link' aria-current='page' href='#'><span>Personal</span><span class='ink-tag__count'>1</span></a></li></ul></div></div>",
+ "LabelCloud": "<div class='widget Label' id='Label3'><h3 class='title'>Labels (Blogger cloud)</h3><div class='widget-content cloud-label-widget-content'><span class='label-size label-size-5'><a class='label-name' href='#'>Ideas</a><span class='label-count'>9</span></span><span class='label-size label-size-3'><a class='label-name' href='#'>Travel</a><span class='label-count'>3</span></span></div></div>",
+ "LinkList": "<div class='widget LinkList' id='LinkList5'><h2 class='ink-widget-title'>Link List</h2><ul class='ink-links'><li><a href='#'><span>Reading list</span></a></li><li><a class='ink-link-external' href='#'><span>Portfolio</span></a></li></ul></div>",
+ "TextList": "<div class='widget TextList' id='TextList1'><h3 class='title'>List</h3><div class='widget-content'><ul><li>The Left Hand of Darkness</li><li>Piranesi</li><li>A Psalm for the Wild-Built</li></ul></div></div>",
+ "BlogArchiveH": "<div class='widget BlogArchive' id='BlogArchive2'><h3 class='title'>Blog Archive (hierarchy)</h3><div class='widget-content'><div class='BlogArchive' id='ArchiveList'><ul class='hierarchy'><li class='archivedate expanded'><a class='toggle' href='#'><span class='zippy toggle-open'>▼&#160;</span></a><a class='post-count-link' href='#'>2026</a><span class='post-count' dir='ltr'>(14)</span><ul class='hierarchy'><li class='archivedate'><a class='post-count-link' href='#'>December</a><span class='post-count' dir='ltr'>(6)</span></li></ul></li></ul></div></div></div>",
+ "Profile": "<div class='widget Profile' id='Profile2'><h3 class='title'>Contributors (team)</h3><div class='widget-content team'><ul><li><div class='team-member'><a class='profile-link g-profile' href='#'><div class='default-avatar-wrapper'></div><span class='profile-name'>Amara Okafor</span></a></div></li><li><div class='team-member'><a class='profile-link g-profile' href='#'><div class='default-avatar-wrapper'></div><span class='profile-name'>Daniel Mensah</span></a></div></li></ul></div></div>",
+ "FeaturedPost": "",
+ "ContactForm": "<div class='widget ContactForm' id='ContactForm1'><h3 class='title'>Contact Form</h3><div class='contact-form-widget'><div class='form'><form name='contact-form'><label>Name<input class='contact-form-name' id='ContactForm1_contact-form-name' name='name' type='text' value=''/></label><label>Email *<input class='contact-form-email' id='ContactForm1_contact-form-email' name='email' type='email' value=''/></label><label>Message *<textarea class='contact-form-email-message' cols='25' id='ContactForm1_contact-form-email-message' name='email-message' rows='5'></textarea></label><input class='contact-form-button contact-form-button-submit' id='ContactForm1_contact-form-submit' type='button' value='Send'/><p class='contact-form-error-message' id='ContactForm1_contact-form-error-message'></p><p class='contact-form-success-message' id='ContactForm1_contact-form-success-message'></p></form></div></div></div>",
+ "Subscribe": "<div class='widget Subscribe' id='Subscribe1'><h3 class='title'>Subscribe To</h3><div class='widget-content'><div class='subscribe-wrapper subscribe-type-POST'><div class='subscribe expanded subscribe-type-POST'><div class='top'><span class='inner'><img class='subscribe-dropdown-arrow' src='' alt=''/><img align='absmiddle' alt='' border='0' class='feed-icon' src=''/>Posts</span><div class='feed-reader-links'><a class='feed-reader-link' href='#'>Atom</a></div></div></div></div></div></div>",
+ "BlogList": "<div class='widget BlogList' id='BlogList1'><h3 class='title'>My Blog List</h3><div class='widget-content'><div class='blog-list-container' id='BlogList1_container'><ul id='BlogList1_blogs'><li><div class='blog-icon'><img alt='' height='16' src='images/cover-1.svg' width='16'/></div><div class='blog-content'><div class='blog-title'><a href='#' target='_blank'>Garden Notes</a></div><div class='item-content'><span class='item-title'><a href='#'>Late tomatoes</a></span><div class='item-time'>3 hours ago</div></div></div><div style='clear: both;'></div></li></ul></div></div></div>",
+ "Feed": "<div class='widget Feed' id='Feed1'><h3 class='title'>From the newsroom</h3><div class='widget-content' id='Feed1_feedItemListDisplay'><ul><li><span class='item-title'><a href='#'>A small newsroom ships every day</a></span><div class='item-date'>Dec 18, 2026</div><div class='item-author'>Lena Fischer</div></li></ul></div></div>",
+ "Stats": "<div class='widget Stats' id='Stats1'><h3 class='title'>Total Pageviews</h3><div class='widget-content'><div id='Stats1_content'><span class='counter-wrapper text-counter-wrapper' id='Stats1_totalCount'>12,480</span></div></div></div>",
+ "Translate": "<div class='widget Translate' id='Translate1'><h3 class='title'>Translate</h3><div id='google_translate_element'><div class='skiptranslate goog-te-gadget'><div><select class='goog-te-combo' aria-label='Language Translate Widget'><option>Select Language</option><option>Français</option></select></div>Powered by Google Translate</div></div></div>",
+ "Wikipedia": "<div class='widget Wikipedia' id='Wikipedia1'><h3 class='title'>Wikipedia</h3><div class='wikipedia-search-main-container'><form class='wikipedia-search-form' id='Wikipedia1_wikipedia-search-form' name='wikipedia'><input class='wikipedia-search-input' id='Wikipedia1_wikipedia-search-input' type='search' aria-label='Search Wikipedia'/><input class='wikipedia-search-button' type='submit' value='Search'/></form></div></div>",
+ "Followers": "<div class='widget Followers' id='Followers1'><h3 class='title'>Followers</h3><div class='widget-content'><div id='Followers1-wrapper'><div style='margin-right:2px;'><div><p>Blogger draws its follower box here.</p></div></div></div></div></div>",
+ "ReportAbuse": "<div class='widget ReportAbuse' id='ReportAbuse1'><h3 class='title'><a class='report_abuse' href='#'>Report Abuse</a></h3></div>",
+ "AdSense": "<div class='widget AdSense' id='AdSense1'><div class='widget-content'><div style='min-height:120px;display:grid;place-items:center;border:1px dashed var(--ink-border);color:var(--ink-muted);font-size:.8rem'>Ad space (AdSense)</div></div></div>",
+ "BloggerButton": "<div class='widget BloggerButton' id='BloggerButton1'><div class='widget-content'><a href='#'><img alt='Powered by Blogger' height='31' src='images/cover-8.svg' width='88'/></a></div></div>",
+}
+
+
+def gadgets():
+    order_main = ["Text", "Image", "ContactForm", "BlogList", "Feed", "AdSense"]
+    order_side = ["BlogSearch", "BlogSearchOld", "PopularPosts", "Label", "LabelCloud", "TextList", "BlogArchiveH", "Profile", "Subscribe", "Stats", "Translate", "Wikipedia", "Followers", "ReportAbuse", "BloggerButton"]
+    p = POSTS[3]
+    featured_card = ("<div class='widget FeaturedPost' id='FeaturedPost2'><h2 class='ink-widget-title'>Featured Post (in the sidebar)</h2>" + card(p, heading="h3") + "</div>")
+    grid = "".join(card(x) for x in POSTS[1:3])
+    main = ("<header class='ink-page-header'><span class='ink-kicker'>Preview</span><h1 class='ink-page-header__title'>Every Blogger gadget</h1>"
+            "<p class='ink-page-header__desc'>Gadgets in the main column, the sidebar, the footer, the full-width bands and the top bar, with Blogger's own markup.</p></header>"
+            f"<div class='ink-posts'><div class='ink-grid'>{grid}</div></div></div>" + "".join(G[k] for k in order_main) + "<div class='widget Blog' hidden=''>")
+    side = featured_card + "".join(G[k] for k in order_side)
+    band = lambda inner: f"<div class='ink-band'><div class='ink-container ink-gadgets'><div class='section'>{inner}</div></div></div>"
+    top = band("<div class='widget HTML' id='HTML6'><div class='widget-content'><div style='padding:24px;border-radius:var(--ink-radius);background:var(--ink-surface)'><strong>Full width: below the header.</strong> A newsletter sign-up, a banner or an ad can go here on every page.</div></div></div>").replace("ink-band'", "ink-band ink-band--top'")
+    bottom = band("<div class='widget Text' id='Text3'><h3 class='title'>Full width: above the footer</h3><div class='widget-content'>A closing message, a call to action or a partner list.</div></div>").replace("ink-band'", "ink-band ink-band--bottom'")
+    announcement = ("<div class='ink-announcement'><div class='ink-container'><div class='section' id='ink-announcement'>"
+                    "<div class='widget Text' id='Text2'><h3 class='title'>New</h3><div class='widget-content'>The spring reading list is out. <a href='#'>Read it</a></div></div></div></div></div>")
+    footer_extra = "<div class='widget TextList' id='TextList2'><h3 class='title'>Footer list</h3><div class='widget-content'><ul><li>Kampala</li><li>Remote</li></ul></div></div>"
+    return page(f"Gadgets – {BLOG}", "ink-list ink-search", main, sidebar_extra=side, top=top, bottom=bottom,
+                announcement=announcement, footer_extra=footer_extra)
+
+
 def main():
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -430,7 +484,7 @@ def main():
     (OUT / "inkora.preview.css").write_text(resolve_css(CSS), encoding="utf-8")
     shutil.copy(ROOT / "assets" / "js" / "inkora.js", OUT / "inkora.js")
     pages = {"index.html": home(), "post.html": post(), "label.html": label(), "search.html": search(),
-             "search-empty.html": search_empty(), "404.html": error(), "existing-blog.html": existing_blog()}
+             "search-empty.html": search_empty(), "404.html": error(), "existing-blog.html": existing_blog(), "gadgets.html": gadgets()}
     for name, content in pages.items():
         (OUT / name).write_text(content, encoding="utf-8")
     labelled = {"Technology": [POSTS[3], POSTS[6], POSTS[0], POSTS[2]], "Culture": [POSTS[1], POSTS[4], POSTS[8], POSTS[5]],

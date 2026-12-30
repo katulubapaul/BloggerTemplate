@@ -1,4 +1,4 @@
-/*! INKORA 1.0.1 | MIT | https://github.com/katulubapaul/BloggerTemplate */
+/*! INKORA 1.1.0 | MIT | https://github.com/katulubapaul/BloggerTemplate */
 /*
   Progressive enhancements for the INKORA Blogger theme.
   Everything essential (posts, navigation, search, pagination, comments) works
@@ -117,6 +117,19 @@
       if (desktop.addEventListener) desktop.addEventListener('change', onDesktop);
       else if (desktop.addListener) desktop.addListener(onDesktop);
     }
+  }
+
+  // Mark the menu link of the current page (covers Link List menus and relative links).
+  if (nav && !$('[aria-current="page"]', nav)) {
+    var here = location.pathname.replace(/\/+$/, '') || '/';
+    $$('a[href]', nav).forEach(function (link) {
+      if (link.host !== location.host) return;
+      var path = link.pathname.replace(/\/+$/, '') || '/';
+      if (path === here && (path !== '/search' || link.search === location.search)) {
+        link.setAttribute('aria-current', 'page');
+        if (link.parentNode.tagName === 'LI') link.parentNode.classList.add('is-current');
+      }
+    });
   }
 
   /* --------------------------------------------------------------- Search panel */

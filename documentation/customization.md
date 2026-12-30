@@ -72,6 +72,7 @@ in the description.
 | Drop cap on articles | (1) Off (2) On | 1 |
 | Sidebar on articles | (1) Hide (2) Show | 1 |
 | Reading progress bar | (1) Show (2) Hide | 1 |
+| Theme credit in the footer | (1) Show (2) Hide | 1 |
 
 Readers can always switch between light and dark with the moon/sun button; their choice is remembered on
 their device. "Colour mode" sets what they see first.
@@ -92,6 +93,58 @@ Useful properties: `--ink-bg`, `--ink-surface`, `--ink-text`, `--ink-muted`, `--
 
 ## Layout
 
+### Where you can add gadgets
+
+Every area below has an **Add a Gadget** link in **Layout**. You can add any of Blogger's gadgets to any area, move
+gadgets between areas by dragging them, and remove the ones you don't want.
+
+| Layout area | Where it appears | Good for |
+| --- | --- | --- |
+| Top bar: announcement | A slim dark bar above the header, every page | A short notice with a link |
+| Header: logo and title | The header bar | Header gadget; an Image gadget as a dark-mode logo |
+| Main navigation (Pages or Link List) | The menu | One Pages or Link List gadget |
+| Full width: below the header | Under the header, every page | Banners, newsletter forms, ads |
+| Homepage: featured article | Top of the homepage | Featured Post, plus intro text or banners |
+| Main column | Above or below the posts | Ads, notices, related links |
+| Sidebar | Beside the posts | Any gadget |
+| Homepage: topic sections | Below the posts on the homepage | Link Lists of labels (each row becomes a section) |
+| Full width: above the footer | Above the footer, every page | Calls to action, partner lists |
+| Footer: about text | Footer, left | About text, an image, a short list |
+| Footer: link columns | Footer, right | Link Lists (one column each), Text, List, Subscribe |
+| Footer: copyright and attribution | The bottom line | Copyright gadget, Blogger attribution, any short gadget |
+
+The three full-width areas and the top bar take no space until you add a gadget to them.
+
+### Supported gadgets
+
+All of Blogger's current gadgets are styled to match INKORA in every area, in light and dark mode:
+
+Text, HTML/JavaScript, Image, Blog Search, Popular Posts, Featured Post, Labels (list or cloud), Link List, Pages,
+List, Blog Archive (hierarchy, flat list or drop-down), Profile (one author or a team), Contact Form, Subscribe
+Links, Blog List, Feed, Pageviews, Translate, Wikipedia, Followers, AdSense, Report Abuse and the Blogger button.
+
+Featured Post, Popular Posts, Labels, Profile, Link List, Text, HTML/JavaScript, Image and Search gadgets that you
+add get INKORA's own markup. The others keep Blogger's markup, styled by the theme.
+
+Some gadgets load content from Google after the page (Followers, Translate, Pageviews, AdSense, Feed). Their
+inner content comes from Google and can look slightly different, but it stays within its area.
+
+### Post options (Blog Posts gadget)
+
+Open the **Blog Posts** gadget in **Layout**. Under *Post page options*, INKORA follows these switches everywhere
+posts appear (cards, the featured article, the article page):
+
+| Option | What it controls in INKORA |
+| --- | --- |
+| Author | Author names, the byline photo and the author box |
+| Date / timestamp | Dates on cards and articles |
+| Labels | The label above titles, the breadcrumb and the tags under articles |
+| Share buttons | The share bars on articles |
+| Comment count | A "N comments" link in the article byline |
+| Location | The post's location in the article byline, when the post has one |
+
+The number of posts on the homepage is set in **Settings › Posts**.
+
 ### Header and logo
 
 Edit the **Header** gadget. With no image, the blog title is set in the headline font. To use a logo, upload it
@@ -104,6 +157,9 @@ and choose **Instead of title and description**. The image is shown at up to 40 
 
 The **Main navigation** gadget is Blogger's Pages gadget. Tick the pages to show, add external links, and drag
 them into order. The current page is highlighted. On phones and small tablets the menu opens as a side panel.
+
+You can also delete the Pages gadget and add a **Link List** to the *Main navigation* area instead; its rows become
+the menu.
 
 ### Featured article
 
@@ -132,8 +188,10 @@ See [installation](installation.md#topic-sections). You can also add more **Link
 - **Footer: about text** — an HTML/JavaScript gadget. Plain text or simple HTML.
 - **Footer: link columns** — add Link List gadgets; each becomes a column. Links to known social networks get
   their icon automatically.
-- **Footer: attribution** — Blogger's "Powered by Blogger" line. Leave its copyright field empty: INKORA already
-  writes "© year blog title".
+- **Footer: copyright and attribution** — the **Copyright** gadget (HTML/JavaScript) writes "© year blog title"
+  while its content is `[auto]`. Replace `[auto]` with your own text or HTML to change it. Blogger's "Powered by
+  Blogger" gadget is here too; leave its own copyright field empty. Hide the "Theme: INKORA" credit with
+  **Theme options › Theme credit in the footer**.
 
 ## Editing the theme HTML
 
@@ -141,13 +199,15 @@ See [installation](installation.md#topic-sections). You can also add more **Link
 
 ### Translating the interface
 
-The theme's text is in English. To translate it, search Edit HTML for these places:
+Most interface text (Home, Older Posts, Newer, Share, Search this blog, Latest Posts, Keep reading, Archive, No
+results found…) comes from Blogger and follows **Settings › Language and formatting** automatically. The rest is in
+English; to translate it, search Edit HTML for these places:
 
 | What | Where |
 | --- | --- |
 | Month names in dates | The `ink-date` includable (Jan … Dec) |
 | Strings used by the script (reading time, menu labels, copy link) | `<script id='ink-config'>` near the end of the file |
-| Headings and buttons ("Latest", "Keep reading", "Older articles", "Topic", "Search results", 404 text) | Search for the English text |
+| Remaining headings ("Topic", "Search results", "Written by", 404 and empty-state text) | Search for the English text |
 | Accessibility labels ("Open menu", "Search", "Share on …") | Search for `aria-label` |
 
 The page language and direction follow **Settings › Language and formatting**, so right-to-left languages are

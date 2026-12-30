@@ -38,8 +38,10 @@ business sites.
 - **Comfortable articles.** A readable column, a byline with reading time, share links, labels, an author
   box, newer/older navigation, related posts and Blogger's threaded comments.
 - **Light and dark mode.** Follows the reader's device by default, with a toggle that remembers the choice.
-- **Customizable without code.** Colours, fonts, widths, spacing and nine theme options in
-  **Theme › Customize**; logo, menu, sections, social links and footer in **Layout**.
+- **Customizable without code.** Colours, fonts, widths, spacing and ten theme options in
+  **Theme › Customize**; logo, menu, sections, social links, copyright and footer in **Layout**.
+- **Works with every Blogger gadget.** Twelve gadget areas, all standard gadgets styled to match, and Blogger's own
+  post options (author, date, labels, share) respected. Interface text follows your blog's language.
 - **Accessible and fast.** Semantic HTML, skip link, keyboard-friendly menu and search, WCAG AA colour
   contrast, responsive images from Blogger's image server, and about 6 KB of compressed script.
 - **SEO basics included.** Page titles per page type, canonical URLs (from Blogger), Open Graph and

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE html>
-<html b:css='false' b:defaultwidgetversion='2' b:layoutsVersion='3' b:responsive='true' b:templateVersion='1.0.1' class='no-js' expr:data-scheme='data:skin.vars.ink_opt_scheme == "2px" ? "dark" : (data:skin.vars.ink_opt_scheme == "1px" ? "light" : "auto")' expr:dir='data:blog.languageDirection' expr:lang='data:blog.locale' xmlns='http://www.w3.org/1999/xhtml' xmlns:b='http://www.google.com/2005/gml/b' xmlns:data='http://www.google.com/2005/gml/data' xmlns:expr='http://www.google.com/2005/gml/expr'>
+<html b:css='false' b:defaultwidgetversion='2' b:layoutsVersion='3' b:responsive='true' b:templateVersion='1.1.0' class='no-js' expr:data-scheme='data:skin.vars.ink_opt_scheme == "2px" ? "dark" : (data:skin.vars.ink_opt_scheme == "1px" ? "light" : "auto")' expr:dir='data:blog.languageDirection' expr:lang='data:blog.locale' xmlns='http://www.w3.org/1999/xhtml' xmlns:b='http://www.google.com/2005/gml/b' xmlns:data='http://www.google.com/2005/gml/data' xmlns:expr='http://www.google.com/2005/gml/expr'>
 <!--
-  INKORA 1.0.1 — A beautiful space for ideas.
+  INKORA 1.1.0 — A beautiful space for ideas.
   Open-source editorial theme for Google Blogger. MIT License.
   https://github.com/katulubapaul/BloggerTemplate
 -->
@@ -56,7 +56,7 @@
   <!-- Colour mode is applied before the first paint to avoid a flash -->
   <script>/*<![CDATA[*/
 //@inkora-head:begin
-/*! INKORA 1.0.1 | MIT | colour mode bootstrap */
+/*! INKORA 1.1.0 | MIT | colour mode bootstrap */
 (function (d) {
   var h = d.documentElement;
   var scheme = h.getAttribute('data-scheme') || 'auto';
@@ -73,13 +73,13 @@
 //@inkora-head:end
 /*]]>*/</script>
 
-  <b:skin version='1.0.1'><![CDATA[
+  <b:skin version='1.1.0'><![CDATA[
 /*
 ===============================================================================
   INKORA — A beautiful space for ideas.
   An open-source editorial theme for Google Blogger.
 
-  Version : 1.0.1
+  Version : 1.1.0
   License : MIT
   Source  : https://github.com/katulubapaul/BloggerTemplate
 
@@ -136,6 +136,7 @@
   <Variable name="ink.opt.dropcap" description="Drop cap on articles | (1) Off (2) On" type="length" default="1px" min="1px" max="2px" value="1px"/>
   <Variable name="ink.opt.postsidebar" description="Sidebar on articles | (1) Hide (2) Show" type="length" default="1px" min="1px" max="2px" value="1px"/>
   <Variable name="ink.opt.progress" description="Reading progress bar | (1) Show (2) Hide" type="length" default="1px" min="1px" max="2px" value="1px"/>
+  <Variable name="ink.opt.credit" description="Theme credit in the footer | (1) Show (2) Hide" type="length" default="1px" min="1px" max="2px" value="1px"/>
 </Group>
 */
 
@@ -1104,9 +1105,19 @@ html[data-theme='dark'] .ink-theme-toggle .ink-icon--moon { display: none; }
 .BlogArchive .zippy { display: inline-block; width: 1em; color: var(--ink-muted); }
 .BlogArchive details summary { cursor: pointer; }
 
-/* Any gadget using Blogger's default markup, in the main column or the sidebar */
-.ink-primary .widget:not(.Blog) { margin-top: calc(var(--ink-u) * 6); }
-.ink-primary .widget:not(.Blog) > h2, .ink-primary .widget:not(.Blog) > h3,
+/* Gadget areas: any gadget, in any section */
+.section.ink-gadgets, .ink-gadgets > .section { display: grid; gap: calc(var(--ink-u) * 6); align-content: start; }
+.section.ink-gadgets > *, .ink-gadgets > .section > * { min-width: 0; }
+.ink-gadgets .widget .widget-content > :first-child { margin-top: 0; }
+.ink-gadgets .widget p + p { margin-top: .75em; }
+:is(.HTML, .Text) .widget-content a:not([class]) { color: var(--ink-accent); text-decoration: underline; text-underline-offset: 2px; }
+:is(.HTML, .Text) .widget-content a:not([class]):hover { color: var(--ink-text); }
+.ink-gadgets .widget a:not([class]):hover { color: var(--ink-accent); }
+.ink-image { display: block; }
+.ink-image img { display: block; width: auto; max-width: 100%; }
+
+/* Any gadget using Blogger's default markup */
+.ink-gadgets .widget:not(.Blog):not(.FeaturedPost):not(.ReportAbuse) > h2, .ink-gadgets .widget:not(.Blog):not(.FeaturedPost):not(.ReportAbuse) > h3,
 .ink-sidebar .widget > h3, .ink-footer .widget > h3 {
   margin: 0 0 calc(var(--ink-u) * 2.5);
   padding-top: calc(var(--ink-u) * 1.5);
@@ -1118,10 +1129,12 @@ html[data-theme='dark'] .ink-theme-toggle .ink-icon--moon { display: none; }
   line-height: 1.3;
   text-transform: uppercase;
 }
-.ink-primary .widget:not(.Blog) ul, .ink-primary .widget:not(.Blog) ol { list-style: none; }
-.ink-primary .widget:not(.Blog) li { padding-block: 8px; border-bottom: 1px solid var(--ink-border); }
-.ink-primary .widget:not(.Blog) li:empty { display: none; }
-.ink-primary .widget:not(.Blog) a:hover { color: var(--ink-accent); }
+.ink-gadgets .widget :is(ul, ol):not([class*='ink-']) { list-style: none; }
+.ink-gadgets .widget :is(ul, ol):not([class*='ink-']) > li { padding-block: 8px; border-bottom: 1px solid var(--ink-border); }
+.ink-gadgets .widget :is(ul, ol):not([class*='ink-']) > li:empty { display: none; }
+.ink-footer .ink-gadgets .widget :is(ul, ol):not([class*='ink-']) > li { padding-block: 0; border-bottom: 0; }
+.ink-footer .ink-gadgets .widget li + li { margin-top: 10px; }
+.ink-gadgets .widget:not(.Blog):not(.FeaturedPost) a:hover { color: var(--ink-accent); }
 .widget img { max-width: 100%; height: auto; border-radius: var(--ink-radius); }
 .widget .widget-content { min-width: 0; }
 .Image .caption { display: block; margin-top: 8px; color: var(--ink-muted); font-size: .875rem; }
@@ -1137,7 +1150,7 @@ html[data-theme='dark'] .ink-theme-toggle .ink-icon--moon { display: none; }
 }
 .BlogSearch table { width: 100%; border-collapse: collapse; }
 .ReportAbuse a { color: var(--ink-muted); font-size: .8125rem; }
-.ReportAbuse h3 { display: none; }
+.ReportAbuse h3, .ReportAbuse h3.title { margin: 0; padding: 0; border: 0; font-family: var(--ink-sans); font-size: .8125rem; font-weight: 400; letter-spacing: 0; text-transform: none; }
 .PopularPosts .item-thumbnail { margin: 0 12px 8px 0; float: left; }
 .PopularPosts .item-thumbnail img { width: 72px; height: 72px; object-fit: cover; }
 .PopularPosts .item-title { font-family: var(--ink-serif); font-size: 1.0625rem; font-weight: 600; line-height: 1.3; }
@@ -1150,6 +1163,77 @@ html[data-theme='dark'] .ink-theme-toggle .ink-icon--moon { display: none; }
 .Profile .profile-img { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; }
 .Profile .profile-name-link, .Profile .profile-link { color: var(--ink-accent); font-weight: 600; }
 .Profile .profile-textblock { color: var(--ink-muted); }
+
+/* Forms and the remaining Blogger gadgets */
+.ContactForm form, .ContactForm .contact-form-widget { display: grid; gap: 12px; max-width: 520px; }
+.ContactForm label { display: grid; gap: 4px; font-size: .875rem; font-weight: 600; }
+.ContactForm input[type='text'], .ContactForm input[type='email'], .ContactForm textarea, .Wikipedia input[type='search'], .Wikipedia input[type='text'], .Translate select, .Subscribe select {
+  width: 100%; min-height: 44px; padding: 10px 14px; border: 1px solid var(--ink-border); border-radius: var(--ink-radius);
+  background: var(--ink-surface); color: var(--ink-text); font: inherit;
+}
+.ContactForm textarea { min-height: 140px; resize: vertical; }
+.ContactForm input[type='button'], .ContactForm input[type='submit'], .ContactForm .contact-form-button, .Wikipedia input[type='submit'] {
+  justify-self: start; min-height: 44px; padding: 10px 22px; border: 1px solid var(--ink-accent); border-radius: var(--ink-radius);
+  background: var(--ink-accent); color: var(--ink-on-accent); font-weight: 600; cursor: pointer; background-image: none; height: auto;
+}
+.ContactForm .contact-form-error-message, .ContactForm .contact-form-success-message, .ContactForm .contact-form-error-message-with-border, .ContactForm .contact-form-success-message-with-border {
+  margin: 0; padding: 0; border: 0; background: none; color: var(--ink-muted); font-size: .875rem; box-shadow: none;
+}
+.ContactForm .contact-form-cross { display: none; }
+.Wikipedia form { display: flex; gap: 8px; }
+.Wikipedia .wikipedia-search-results-header { margin-top: 12px; font-weight: 600; }
+.Wikipedia .wikipedia-search-results a { color: var(--ink-accent); }
+.Subscribe .feed-icon, .Subscribe .subscribe-dropdown-arrow, .Subscribe img { display: none; }
+.Subscribe .subscribe-wrapper, .Subscribe .subscribe { margin-bottom: 8px; }
+.Subscribe .feed-reader-links { position: static; display: block; margin-top: 8px; }
+.Subscribe .subscribe-dropdown-link, .Subscribe .feeds a, .Subscribe a.feed-reader-link { color: var(--ink-accent); font-weight: 600; }
+.BlogList .blog-icon, .BlogList .blogroll img { width: 16px; height: 16px; margin-inline-end: 8px; vertical-align: middle; border-radius: 3px; }
+.BlogList .blog-title, .BlogList .blogroll-site { font-weight: 600; }
+.BlogList .item-time, .BlogList .blogroll-age, .BlogList .item-snippet { display: block; color: var(--ink-muted); font-size: .8125rem; }
+.BlogList .item-thumbnail { float: right; margin-inline-start: 8px; }
+.BlogList .show-option { margin-top: 8px; font-size: .875rem; }
+.Feed .item-date, .Feed .item-author { color: var(--ink-muted); font-size: .8125rem; }
+.Feed .item-title { font-weight: 600; }
+.TextList ul, .TextList ol { padding-inline-start: 0; }
+.Stats .counter-wrapper, .Stats .text-counter-wrapper { font-family: var(--ink-serif); font-size: 2rem; font-weight: 600; letter-spacing: .02em; color: var(--ink-text); }
+.Stats .digit { display: inline-block; padding: 0 2px; border: 0; background: none; }
+.Stats .blind-plate { display: none; }
+.Stats img { display: block; margin-top: 8px; filter: grayscale(1); }
+.Translate .goog-te-gadget { color: var(--ink-muted); font-family: inherit; font-size: .8125rem; }
+.Translate .goog-te-gadget-simple { padding: 6px 10px; border: 1px solid var(--ink-border); border-radius: var(--ink-radius); background: var(--ink-surface); }
+.Followers .widget-content { overflow-x: auto; }
+.AdSense { overflow: hidden; text-align: center; }
+.AdSense ins { max-width: 100%; }
+.Navbar { display: none; }
+.FeaturedPost.widget { min-width: 0; }
+.ink-gadgets .FeaturedPost .ink-card { margin-top: 0; }
+.ink-gadgets .widget .ink-label-list { display: grid; }
+.ink-label-list li { padding: 0; }
+.ink-label-list__link { display: flex; justify-content: space-between; gap: 12px; padding-block: 8px; }
+.ink-label-list__link[aria-current] { color: var(--ink-accent); font-weight: 600; }
+.ink-tag[aria-current] { border-color: var(--ink-accent); color: var(--ink-accent); }
+.ink-meta__comments, .ink-meta__location { color: inherit; }
+
+/* Full-width gadget bands and the announcement bar */
+.ink-band { padding-block: calc(var(--ink-u) * 4); }
+.ink-band--top { padding-bottom: 0; }
+.ink-home .ink-band--top { padding-top: calc(var(--ink-u) * 4); }
+.ink-band--bottom { padding-block: 0 var(--ink-section); }
+.ink-band .section { display: grid; gap: calc(var(--ink-u) * 4); }
+.ink-band .widget > h2:first-child, .ink-band .widget > h3:first-child { margin-top: 0; }
+.ink-announcement { background: var(--ink-text); color: var(--ink-bg); font-size: .875rem; text-align: center; }
+.ink-announcement .ink-container { padding-block: 10px; }
+.ink-announcement .section { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 24px; }
+.ink-announcement .widget > h2, .ink-announcement .widget > h3, .ink-announcement .ink-widget-title { display: inline; margin: 0 8px 0 0; padding: 0; border: 0; font-size: inherit; letter-spacing: .08em; }
+.ink-announcement .widget-content { display: inline; color: inherit; }
+.ink-announcement a, .ink-announcement .widget .widget-content a:not([class]) { color: inherit; text-decoration: underline; }
+.ink-announcement ul { display: inline-flex; gap: 16px; list-style: none; }
+.ink-announcement li { padding: 0; border: 0; }
+.ink-hero-section.ink-gadgets { display: grid; gap: calc(var(--ink-u) * 4); }
+.ink-hero-section.ink-gadgets > .widget:not(.FeaturedPost) { padding-bottom: calc(var(--ink-u) * 4); border-bottom: 1px solid var(--ink-border); }
+.ink-footer__about .section { display: grid; gap: calc(var(--ink-u) * 3); }
+.ink-footer__about .widget + .widget > h2, .ink-footer__about .widget + .widget > h3 { display: block; }
+.ink-footer__copy { margin: 0; }
 
 /* Generic HTML/Text gadgets */
 .ink-sidebar .HTML .widget-content, .ink-sidebar .Text .widget-content { color: var(--ink-muted); }
@@ -1181,7 +1265,7 @@ html[data-theme='dark'] .ink-theme-toggle .ink-icon--moon { display: none; }
 .ink-footer__brand { font-family: var(--ink-serif); font-size: 1.75rem; font-weight: 700; letter-spacing: -.02em; }
 .ink-footer__about { margin-top: calc(var(--ink-u) * 1.5); color: var(--ink-muted); max-width: 46ch; }
 .ink-footer__about .widget-content { color: var(--ink-muted); }
-.ink-footer__about .widget > h2 { display: none; }
+.ink-footer__about .widget:first-child > h2, .ink-footer__about .widget:first-child > .ink-widget-title { display: none; }
 .ink-footer__cols .section { display: grid; gap: calc(var(--ink-u) * 5); }
 @media (min-width: 640px) { .ink-footer__cols .section { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); } }
 .ink-footer .widget > h2 { border-top-width: 1px; }
@@ -1241,7 +1325,7 @@ html[data-theme='dark'] .ink-theme-toggle .ink-icon--moon { display: none; }
 
   <b:template-skin><![CDATA[
 body#layout { min-width: 0; padding: 0; font-family: Arial, sans-serif; }
-body#layout::before { content: "INKORA 1.0.1"; display: block; padding: 8px 12px; background: #1c1c1c; color: #fff; font-weight: bold; }
+body#layout::before { content: "INKORA 1.1.0"; display: block; padding: 8px 12px; background: #1c1c1c; color: #fff; font-weight: bold; }
 body#layout .ink-container { max-width: none; padding: 0 8px; }
 body#layout .ink-header { position: static; border: 0; }
 body#layout .ink-header__bar { display: block; min-height: 0; }
@@ -1350,8 +1434,8 @@ body#layout .section { display: block; }
       <!-- Author and date line of a card -->
       <b:includable id='ink-meta' var='post'>
         <div class='ink-meta'>
-          <b:if cond='data:post.author.name'><span class='ink-meta__author'><data:post.author.name/></span></b:if>
-          <b:include data='{ date: data:post.date }' name='ink-date'/>
+          <b:if cond='data:post.author.name and (data:inkBy.author or data:inkByAll)'><span class='ink-meta__author'><data:post.author.name/></span></b:if>
+          <b:include cond='(data:inkBy.timestamp or data:inkByAll)' data='{ date: data:post.date }' name='ink-date'/>
         </div>
       </b:includable>
 
@@ -1366,10 +1450,10 @@ body#layout .section { display: block; }
             </b:with>
           </b:if>
           <b:with value='data:post.labels.first' var='label'>
-            <b:if cond='data:label'><a class='ink-kicker' expr:href='data:label.url'><data:label.name/></a></b:if>
+            <b:if cond='data:label and (data:inkBy.labels or data:inkByAll)'><a class='ink-kicker' expr:href='data:label.url'><data:label.name/></a></b:if>
           </b:with>
           <b:tag class='ink-card__title' expr:name='data:view.isHomepage ? "h3" : "h2"'>
-            <a expr:href='data:post.url'><b:eval expr='data:post.title != "" ? data:post.title : "Untitled"'/></a>
+            <a expr:href='data:post.url'><b:eval expr='data:post.title != "" ? data:post.title : data:messages.noTitle'/></a>
           </b:tag>
           <b:if cond='data:post.snippets.short != ""'>
             <p class='ink-card__excerpt'><data:post.snippets.short/></p>
@@ -1381,11 +1465,11 @@ body#layout .section { display: block; }
       <!-- Search form. Options: id (unique per page) -->
       <b:includable id='ink-search-form' var='f'>
         <form class='ink-search-form' expr:action='data:blog.searchUrl' method='get' role='search'>
-          <label class='ink-sr-only' expr:for='"ink-q-" + data:f.id'>Search this site</label>
-          <input autocomplete='off' class='ink-search-form__input' expr:id='"ink-q-" + data:f.id' expr:value='data:view.isSearch and data:view.search.query ? data:view.search.query.escaped : ""' name='q' placeholder='Search articles…' required='required' type='search'/>
+          <label class='ink-sr-only' expr:for='"ink-q-" + data:f.id'><data:messages.searchThisBlog/></label>
+          <input autocomplete='off' class='ink-search-form__input' expr:id='"ink-q-" + data:f.id' expr:value='data:view.isSearch and data:view.search.query ? data:view.search.query.escaped : ""' name='q' expr:placeholder='data:messages.searchThisBlog.escaped + "…"' required='required' type='search'/>
           <button class='ink-btn ink-btn--solid' type='submit'>
             <b:include data='{ name: "search" }' name='ink-icon'/>
-            <span class='ink-sr-only'>Search</span>
+            <span class='ink-sr-only'><data:messages.search/></span>
           </button>
         </form>
       </b:includable>
@@ -1393,13 +1477,13 @@ body#layout .section { display: block; }
       <!-- Sharing links: no third-party scripts -->
       <b:includable id='ink-share' var='post'>
         <div class='ink-share'>
-          <span class='ink-share__label'>Share</span>
+          <span class='ink-share__label'><data:messages.share/></span>
           <a aria-label='Share on Facebook' class='ink-icon-btn' expr:href='params("https://www.facebook.com/sharer/sharer.php", { u: data:post.url.canonical })' rel='noopener noreferrer' target='_blank'><b:include data='{ name: "facebook" }' name='ink-icon'/></a>
           <a aria-label='Share on X' class='ink-icon-btn' expr:href='params("https://twitter.com/intent/tweet", { url: data:post.url.canonical, text: data:post.title })' rel='noopener noreferrer' target='_blank'><b:include data='{ name: "x" }' name='ink-icon'/></a>
           <a aria-label='Share on LinkedIn' class='ink-icon-btn' expr:href='params("https://www.linkedin.com/sharing/share-offsite/", { url: data:post.url.canonical })' rel='noopener noreferrer' target='_blank'><b:include data='{ name: "linkedin" }' name='ink-icon'/></a>
           <a aria-label='Share on WhatsApp' class='ink-icon-btn' expr:href='params("https://api.whatsapp.com/send", { text: (data:post.title + " " + data:post.url.canonical) })' rel='noopener noreferrer' target='_blank'><b:include data='{ name: "whatsapp" }' name='ink-icon'/></a>
-          <a aria-label='Share by email' class='ink-icon-btn' data-ink-mailto='' expr:href='params("mailto:", { subject: data:post.title, body: data:post.url.canonical })'><b:include data='{ name: "mail" }' name='ink-icon'/></a>
-          <button aria-label='Copy link' class='ink-icon-btn ink-share__copy' expr:data-url='data:post.url.canonical' hidden='hidden' type='button'><b:include data='{ name: "link" }' name='ink-icon'/></button>
+          <a class='ink-icon-btn' data-ink-mailto='' expr:aria-label='data:messages.emailPost.escaped' expr:href='params("mailto:", { subject: data:post.title, body: data:post.url.canonical })'><b:include data='{ name: "mail" }' name='ink-icon'/></a>
+          <button class='ink-icon-btn ink-share__copy' expr:aria-label='data:messages.copyToClipboard.escaped' expr:data-url='data:post.url.canonical' hidden='hidden' type='button'><b:include data='{ name: "link" }' name='ink-icon'/></button>
           <button aria-label='More sharing options' class='ink-icon-btn ink-share__native' expr:data-title='data:post.title.escaped' expr:data-url='data:post.url.canonical' hidden='hidden' type='button'><b:include data='{ name: "share" }' name='ink-icon'/></button>
         </div>
       </b:includable>
@@ -1411,17 +1495,18 @@ body#layout .section { display: block; }
         </b:if>
       </b:includable>
 
-    </b:defaultmarkup>
 
-    <!-- Every Link List gadget: topic sections on the homepage, link columns elsewhere -->
-    <b:defaultmarkup type='LinkList'>
-      <b:includable id='main' var='this'>
-        <b:include name='ink-linklist'/>
-      </b:includable>
+      <!-- Gadget markup shared by the shipped gadgets and by gadgets added later in Layout -->
       <b:includable id='ink-linklist'>
         <b:with value='data:links filter (l => l.target not in ["", "#", "https://"])' var='items'>
           <b:if cond='data:widget.sectionId == "ink-home-sections"'>
             <b:include name='ink-topics'/>
+          <b:elseif cond='data:widget.sectionId == "ink-navigation"'/>
+            <ul class='ink-nav__list'>
+              <b:loop values='data:items' var='link'>
+                <li><a expr:href='data:link.target'><data:link.name/></a></li>
+              </b:loop>
+            </ul>
           <b:elseif cond='data:items.notEmpty'/>
             <b:include name='ink-widget-title'/>
             <ul class='ink-links'>
@@ -1444,7 +1529,7 @@ body#layout .section { display: block; }
             <section class='ink-topic' data-ink-max='4' expr:data-ink-label='data:link.name' expr:data-ink-url='data:link.target'>
               <div class='ink-section-title'>
                 <h2 class='ink-section-title__text'><a expr:href='data:link.target'><data:link.name/></a></h2>
-                <a class='ink-section-title__more' expr:href='data:link.target'>View all<b:include data='{ name: "arrow-right" }' name='ink-icon'/></a>
+                <a class='ink-section-title__more' expr:href='data:link.target'><data:messages.viewAll/><b:include data='{ name: "arrow-right" }' name='ink-icon'/></a>
               </div>
               <div class='ink-grid ink-grid--4 ink-topic__grid'>
                 <b:loop values='1..4' var='n'>
@@ -1458,6 +1543,156 @@ body#layout .section { display: block; }
               </div>
             </section>
           </b:loop>
+        </div>
+      </b:includable>
+      <b:includable id='ink-profile'>
+                  <b:include name='ink-widget-title'/>
+                  <b:if cond='data:team'>
+                    <b:include name='content'/>
+                  <b:else/>
+                    <div class='ink-profile'>
+                      <div class='ink-profile__head'>
+                        <b:include data='{ image: data:authorPhoto.image, size: 80, large: true }' name='ink-avatar'/>
+                        <div>
+                          <p class='ink-profile__name'><data:displayname/></p>
+                          <b:if cond='data:showlocation and data:location != ""'>
+                            <p class='ink-profile__location'><data:location/></p>
+                          </b:if>
+                        </div>
+                      </div>
+                      <b:if cond='data:showaboutme and data:aboutme != ""'>
+                        <p class='ink-profile__bio'><data:aboutme/></p>
+                      </b:if>
+                      <a class='ink-profile__link' expr:href='data:userUrl' rel='author'><data:messages.visitProfile/><b:include data='{ name: "arrow-right" }' name='ink-icon'/></a>
+                    </div>
+                  </b:if>
+                </b:includable>
+      <b:includable id='ink-popular'>
+                  <b:with value='data:view.isPost ? data:posts filter (p => p.id != data:view.postId) : data:posts' var='list'>
+                    <b:if cond='data:list.notEmpty'>
+                      <b:include name='ink-widget-title'/>
+                      <ol class='ink-popular'>
+                        <b:loop index='i' values='data:list' var='post'>
+                          <li class='ink-popular__item'>
+                            <b:if cond='data:i == 0 and data:this.postDisplay.showFeaturedImage and data:post.featuredImage'>
+                              <a aria-hidden='true' class='ink-popular__thumb' expr:href='data:post.url' tabindex='-1'>
+                                <b:include data='{ image: data:post.featuredImage, width: 640, ratio: "3:2", widths: [320, 480, 640], sizes: "(min-width: 1100px) 320px, 100vw" }' name='ink-img'/>
+                              </a>
+                            </b:if>
+                            <div>
+                              <h3 class='ink-popular__title'><a expr:href='data:post.url'><b:eval expr='data:post.title != "" ? data:post.title : data:messages.noTitle'/></a></h3>
+                              <b:if cond='data:this.postDisplay.showSnippet and data:post.snippets.short != ""'>
+                                <p class='ink-popular__snippet'><data:post.snippets.short/></p>
+                              </b:if>
+                              <b:include data='post' name='ink-meta'/>
+                            </div>
+                          </li>
+                        </b:loop>
+                      </ol>
+                    </b:if>
+                  </b:with>
+                </b:includable>
+      <b:includable id='ink-labels'>
+        <b:if cond='data:labels.notEmpty'>
+          <b:include name='ink-widget-title'/>
+          <ul expr:class='data:this.display == "list" ? "ink-label-list" : "ink-tags"'>
+            <b:loop values='data:labels' var='label'>
+              <li>
+                <a expr:class='data:this.display == "list" ? "ink-label-list__link" : "ink-tag"' expr:href='data:label.url'>
+                  <b:attr cond='data:view.isLabelSearch and data:view.search.label == data:label.name' name='aria-current' value='page'/>
+                  <span><data:label.name/></span>
+                  <b:if cond='data:this.showFreqNumbers'><span class='ink-tag__count'><data:label.count/></span></b:if>
+                </a>
+              </li>
+            </b:loop>
+          </ul>
+        </b:if>
+      </b:includable>
+      <b:includable id='ink-featured'>
+              <b:loop values='data:posts' var='post'>
+                <b:if cond='data:widget.sectionId != "ink-hero"'>
+                  <b:include name='ink-widget-title'/>
+                  <b:include data='post' name='ink-card'/>
+                <b:else/>
+                <article expr:class='data:this.postDisplay.showFeaturedImage and data:post.featuredImage ? "ink-hero" : "ink-hero ink-hero--text"'>
+                  <b:if cond='data:this.postDisplay.showFeaturedImage and data:post.featuredImage'>
+                    <a aria-hidden='true' class='ink-hero__media' expr:href='data:post.url' tabindex='-1'>
+                      <b:include data='{ image: data:post.featuredImage, width: 1200, ratio: "16:10", widths: [480, 720, 960, 1200, 1600], sizes: "(min-width: 900px) 58vw, 100vw", eager: true }' name='ink-img'/>
+                    </a>
+                  </b:if>
+                  <div class='ink-hero__body'>
+                    <b:with value='data:post.labels.first' var='label'>
+                      <b:if cond='data:label and (data:inkBy.labels or data:inkByAll)'><a class='ink-kicker' expr:href='data:label.url'><data:label.name/></a></b:if>
+                    </b:with>
+                    <h2 class='ink-hero__title'>
+                      <a expr:href='data:post.url'><b:eval expr='data:post.title != "" ? data:post.title : data:messages.noTitle'/></a>
+                    </h2>
+                    <b:if cond='data:this.postDisplay.showSnippet and data:post.snippets.long != ""'>
+                      <p class='ink-hero__excerpt'><b:eval expr='snippet(data:post.snippets.long, { length: 220, links: false, linebreaks: false })'/></p>
+                    </b:if>
+                    <b:include data='post' name='ink-meta'/>
+                  </div>
+                </article>
+                </b:if>
+              </b:loop>
+            </b:includable>
+    </b:defaultmarkup>
+
+    <!-- Every Link List gadget: topic sections on the homepage, link columns elsewhere -->
+    <b:defaultmarkup type='LinkList'>
+      <b:includable id='main' var='this'>
+        <b:include name='ink-linklist'/>
+      </b:includable>
+    </b:defaultmarkup>
+
+    <!-- Gadget markup. The gadgets INKORA ships call these from their own main; gadgets added later in
+         Layout get them when Blogger creates the gadget. -->
+    <b:defaultmarkup type='Profile'>
+      <b:includable id='main' var='this'>
+        <b:include name='ink-profile'/>
+      </b:includable>
+    </b:defaultmarkup>
+    <b:defaultmarkup type='PopularPosts'>
+      <b:includable id='main' var='this'>
+        <b:include name='ink-popular'/>
+      </b:includable>
+    </b:defaultmarkup>
+    <b:defaultmarkup type='Label'>
+      <b:includable id='main' var='this'>
+        <b:include name='ink-labels'/>
+      </b:includable>
+    </b:defaultmarkup>
+    <b:defaultmarkup type='FeaturedPost'>
+      <b:includable id='main' var='this'>
+        <b:include name='ink-featured'/>
+      </b:includable>
+    </b:defaultmarkup>
+    <b:defaultmarkup type='HTML,Text'>
+      <b:includable id='main' var='this'>
+        <b:include name='ink-widget-title'/>
+        <div class='widget-content'><data:content/></div>
+      </b:includable>
+    </b:defaultmarkup>
+    <b:defaultmarkup type='Image'>
+      <b:includable id='main' var='this'>
+        <b:include name='ink-widget-title'/>
+        <div class='widget-content'>
+          <b:tag class='ink-image' expr:name='data:link ? "a" : "div"'>
+            <b:attr cond='data:link' expr:value='data:link' name='href'/>
+            <img decoding='async' expr:alt='data:caption ? data:caption.escaped : data:title.escaped' expr:src='data:sourceUrl' loading='lazy'>
+              <b:attr cond='data:width &gt; 0 and data:height &gt; 0' expr:value='data:width' name='width'/>
+              <b:attr cond='data:width &gt; 0 and data:height &gt; 0' expr:value='data:height' name='height'/>
+            </img>
+          </b:tag>
+          <b:if cond='data:caption'><p class='caption'><data:caption/></p></b:if>
+        </div>
+      </b:includable>
+    </b:defaultmarkup>
+    <b:defaultmarkup type='BlogSearch'>
+      <b:includable id='main' var='this'>
+        <b:include name='ink-widget-title'/>
+        <div class='widget-content'>
+          <b:include data='{ id: data:widget.instanceId }' name='ink-search-form'/>
         </div>
       </b:includable>
     </b:defaultmarkup>
@@ -1483,8 +1718,19 @@ body#layout .section { display: block; }
   <b:class cond='data:skin.vars.ink_opt_dropcap == "2px"' name='ink-dropcap'/>
   <b:class cond='data:skin.vars.ink_opt_postsidebar == "2px"' name='ink-post-sidebar'/>
 
+  <!-- Blog Posts gadget options (Layout › Blog Posts): author, date, labels, share, comments, location.
+       Without a Blog gadget, everything is shown. -->
+  <b:with value='data:widgets.Blog.first.allBylineItems' var='inkBy'>
+  <b:with value='data:widgets.Blog.empty' var='inkByAll'>
   <div class='ink-shell'>
-    <a class='ink-skip' href='#ink-main'>Skip to content</a>
+    <a class='ink-skip' href='#ink-main'><data:messages.skipToMainContent/></a>
+    <b:if cond='data:view.isLayoutMode or data:widgets any (w => w.sectionId == "ink-announcement")'>
+      <div class='ink-announcement'>
+        <div class='ink-container'>
+          <b:section id='ink-announcement' name='Top bar: announcement (all pages)' showaddelement='yes'/>
+        </div>
+      </div>
+    </b:if>
     <b:if cond='data:view.isPost and data:skin.vars.ink_opt_progress != "2px"'>
       <div aria-hidden='true' class='ink-progress'/>
     </b:if>
@@ -1541,8 +1787,8 @@ body#layout .section { display: block; }
               <b:include data='{ name: "close" }' name='ink-icon'/>
             </button>
           </div>
-          <b:section id='ink-navigation' maxwidgets='1' name='Main navigation' showaddelement='no'>
-            <b:widget id='PageList1' locked='true' title='Main navigation' type='PageList' version='2' visible='true'>
+          <b:section id='ink-navigation' maxwidgets='1' name='Main navigation (Pages or Link List)' showaddelement='yes'>
+            <b:widget id='PageList1' locked='false' title='Main navigation' type='PageList' version='2' visible='true'>
               <b:widget-settings>
                 <b:widget-setting name='homeTitle'>Home</b:widget-setting>
               </b:widget-settings>
@@ -1584,11 +1830,18 @@ body#layout .section { display: block; }
     <div aria-hidden='true' class='ink-backdrop'/>
 
     <main class='ink-main' id='ink-main' tabindex='-1'>
+    <b:if cond='data:view.isLayoutMode or data:widgets any (w => w.sectionId == "ink-top")'>
+      <div class='ink-band ink-band--top'>
+        <div class='ink-container ink-gadgets'>
+          <b:section id='ink-top' name='Full width: below the header (all pages)' showaddelement='yes'/>
+        </div>
+      </div>
+    </b:if>
     <!-- ================================================================ Homepage: featured article -->
     <b:if cond='data:view.isHomepage or data:view.isLayoutMode'>
       <div class='ink-container ink-hero-wrap'>
-        <b:section class='ink-hero-section' id='ink-hero' maxwidgets='1' name='Homepage: featured article' showaddelement='no'>
-          <b:widget cond='data:view.isHomepage or data:view.isLayoutMode' id='FeaturedPost1' locked='false' title='Featured' type='FeaturedPost' version='2' visible='true'>
+        <b:section class='ink-hero-section ink-gadgets' id='ink-hero' name='Homepage: featured article' showaddelement='yes'>
+          <b:widget id='FeaturedPost1' locked='false' title='Featured' type='FeaturedPost' version='2' visible='true'>
             <b:widget-settings>
               <b:widget-setting name='showSnippet'>true</b:widget-setting>
               <b:widget-setting name='showPostTitle'>true</b:widget-setting>
@@ -1596,27 +1849,7 @@ body#layout .section { display: block; }
               <b:widget-setting name='useMostRecentPost'>true</b:widget-setting>
             </b:widget-settings>
             <b:includable id='main' var='this'>
-              <b:loop values='data:posts' var='post'>
-                <article expr:class='data:this.postDisplay.showFeaturedImage and data:post.featuredImage ? "ink-hero" : "ink-hero ink-hero--text"'>
-                  <b:if cond='data:this.postDisplay.showFeaturedImage and data:post.featuredImage'>
-                    <a aria-hidden='true' class='ink-hero__media' expr:href='data:post.url' tabindex='-1'>
-                      <b:include data='{ image: data:post.featuredImage, width: 1200, ratio: "16:10", widths: [480, 720, 960, 1200, 1600], sizes: "(min-width: 900px) 58vw, 100vw", eager: true }' name='ink-img'/>
-                    </a>
-                  </b:if>
-                  <div class='ink-hero__body'>
-                    <b:with value='data:post.labels.first' var='label'>
-                      <b:if cond='data:label'><a class='ink-kicker' expr:href='data:label.url'><data:label.name/></a></b:if>
-                    </b:with>
-                    <h2 class='ink-hero__title'>
-                      <a expr:href='data:post.url'><b:eval expr='data:post.title != "" ? data:post.title : "Untitled"'/></a>
-                    </h2>
-                    <b:if cond='data:this.postDisplay.showSnippet and data:post.snippets.long != ""'>
-                      <p class='ink-hero__excerpt'><b:eval expr='snippet(data:post.snippets.long, { length: 220, links: false, linebreaks: false })'/></p>
-                    </b:if>
-                    <b:include data='post' name='ink-meta'/>
-                  </div>
-                </article>
-              </b:loop>
+              <b:include name='ink-featured'/>
             </b:includable>
           </b:widget>
         </b:section>
@@ -1626,7 +1859,7 @@ body#layout .section { display: block; }
       <div class='ink-container'>
         <div class='ink-layout ink-layout--sidebar'>
           <div class='ink-primary'>
-            <b:section class='ink-posts-section' id='ink-main-section' name='Main column' showaddelement='yes'>
+            <b:section class='ink-posts-section ink-gadgets' id='ink-main-section' name='Main column' showaddelement='yes'>
               <b:widget id='Blog1' locked='true' title='Blog Posts' type='Blog' version='2' visible='true'>
                 <b:widget-settings>
                   <b:widget-setting name='showDateHeader'>false</b:widget-setting>
@@ -1656,7 +1889,7 @@ body#layout .section { display: block; }
                           <b:include name='ink-empty'/>
                         <b:elseif cond='data:shown.notEmpty'/>
                           <b:if cond='data:view.isHomepage'>
-                            <div class='ink-section-title ink-latest-title'><h2 class='ink-section-title__text'>Latest</h2></div>
+                            <div class='ink-section-title ink-latest-title'><h2 class='ink-section-title__text'><data:messages.latestPosts/></h2></div>
                           </b:if>
                           <div class='ink-posts'>
                             <div class='ink-grid'>
@@ -1686,12 +1919,12 @@ body#layout .section { display: block; }
                     </header>
                   <b:elseif cond='data:view.isArchive'/>
                     <header class='ink-page-header'>
-                      <span class='ink-kicker'>Archive</span>
+                      <span class='ink-kicker'><data:messages.archive/></span>
                       <h1 class='ink-page-header__title'><data:blog.pageName/></h1>
                     </header>
                   <b:elseif cond='data:view.isSearch'/>
                     <header class='ink-page-header'>
-                      <span class='ink-kicker'>Archive</span>
+                      <span class='ink-kicker'><data:messages.archive/></span>
                       <h1 class='ink-page-header__title'><b:eval expr='(data:view.url + "") contains "updated-max=" ? "Earlier articles" : "All articles"'/></h1>
                     </header>
                   </b:if>
@@ -1700,7 +1933,7 @@ body#layout .section { display: block; }
                 <b:includable id='ink-empty'>
                   <div class='ink-empty'>
                     <b:if cond='data:view.isSearch and data:view.search.query'>
-                      <h2 class='ink-empty__title'>Nothing matched your search</h2>
+                      <h2 class='ink-empty__title'><data:messages.noResultsFound/></h2>
                       <p>Try other words, or browse the latest articles.</p>
                     <b:elseif cond='data:view.isLabelSearch'/>
                       <h2 class='ink-empty__title'>No articles in this topic yet</h2>
@@ -1709,11 +1942,11 @@ body#layout .section { display: block; }
                       <h2 class='ink-empty__title'>Nothing published yet</h2>
                       <p>Articles appear here as soon as they are published.</p>
                     <b:else/>
-                      <h2 class='ink-empty__title'>No articles here</h2>
+                      <h2 class='ink-empty__title'><data:messages.theresNothingHere/></h2>
                       <p>There is nothing to show on this page.</p>
                     </b:if>
                     <b:if cond='!data:view.isHomepage'>
-                      <a class='ink-btn' expr:href='data:blog.homepageUrl'>Back to the homepage</a>
+                      <a class='ink-btn' expr:href='data:blog.homepageUrl'><data:messages.home/></a>
                     </b:if>
                   </div>
                 </b:includable>
@@ -1724,15 +1957,15 @@ body#layout .section { display: block; }
                       <b:if cond='data:newerPageUrl'>
                         <a class='ink-btn ink-pager__newer' expr:href='data:newerPageUrl' rel='prev'>
                           <b:include data='{ name: "arrow-left" }' name='ink-icon'/>
-                          <span>Newer articles</span>
+                          <span><data:messages.newerPosts/></span>
                         </a>
                       </b:if>
                       <b:if cond='data:view.url != data:blog.homepageUrl'>
-                        <a class='ink-pager__home' expr:href='data:blog.homepageUrl'>Home</a>
+                        <a class='ink-pager__home' expr:href='data:blog.homepageUrl'><data:messages.home/></a>
                       </b:if>
                       <b:if cond='data:olderPageUrl'>
                         <a class='ink-btn ink-pager__older' expr:href='data:olderPageUrl' rel='next'>
-                          <span>Older articles</span>
+                          <span><data:messages.olderPosts/></span>
                           <b:include data='{ name: "arrow-right" }' name='ink-icon'/>
                         </a>
                       </b:if>
@@ -1746,32 +1979,39 @@ body#layout .section { display: block; }
                       <b:if cond='data:view.isPost'>
                         <nav aria-label='Breadcrumb' class='ink-breadcrumb'>
                           <ol>
-                            <li><a expr:href='data:blog.homepageUrl'>Home</a></li>
-                            <b:if cond='data:post.labels.first'>
+                            <li><a expr:href='data:blog.homepageUrl'><data:messages.home/></a></li>
+                            <b:if cond='data:post.labels.first and (data:inkBy.labels or data:inkByAll)'>
                               <li><a expr:href='data:post.labels.first.url'><data:post.labels.first.name/></a></li>
                             </b:if>
                           </ol>
                         </nav>
                       </b:if>
-                      <h1 class='ink-article__title'><b:eval expr='data:post.title != "" ? data:post.title : "Untitled"'/></h1>
+                      <h1 class='ink-article__title'><b:eval expr='data:post.title != "" ? data:post.title : data:messages.noTitle'/></h1>
                       <b:if cond='data:view.isPost and data:blog.metaDescription'>
                         <p class='ink-article__deck'><data:blog.metaDescription/></p>
                       </b:if>
                       <b:if cond='data:view.isPost'>
                         <div class='ink-byline'>
                           <div class='ink-byline__who'>
-                            <b:include data='{ image: data:post.author.authorPhoto.image, size: 44 }' name='ink-avatar'/>
+                            <b:include cond='(data:inkBy.author or data:inkByAll)' data='{ image: data:post.author.authorPhoto.image, size: 44 }' name='ink-avatar'/>
                             <div>
                               <div class='ink-meta'>
-                                <span>By <b:if cond='data:post.author.profileUrl'><a class='ink-meta__author' expr:href='data:post.author.profileUrl' rel='author'><data:post.author.name/></a><b:else/><span class='ink-meta__author'><data:post.author.name/></span></b:if></span>
+                                <b:attr cond='!(data:inkBy.author or data:inkByAll)' name='hidden' value='hidden'/>
+                                <span><data:messages.by/> <b:if cond='data:post.author.profileUrl'><a class='ink-meta__author' expr:href='data:post.author.profileUrl' rel='author'><data:post.author.name/></a><b:else/><span class='ink-meta__author'><data:post.author.name/></span></b:if></span>
                               </div>
                               <div class='ink-meta'>
-                                <b:include data='{ date: data:post.date }' name='ink-date'/>
+                                <b:include cond='(data:inkBy.timestamp or data:inkByAll)' data='{ date: data:post.date }' name='ink-date'/>
                                 <span data-ink-readtime=''/>
+                                <b:if cond='data:inkBy.comments and data:post.allowComments'>
+                                  <a class='ink-meta__comments' href='#comments'><b:message name='messages.numberOfComments'><b:param expr:value='data:post.numberOfComments' name='numComments'/></b:message></a>
+                                </b:if>
+                                <b:if cond='data:inkBy.location and data:post.location'>
+                                  <a class='ink-meta__location' expr:href='data:post.location.mapsUrl' rel='noopener' target='_blank'><data:post.location.name/></a>
+                                </b:if>
                               </div>
                             </div>
                           </div>
-                          <b:include data='post' name='ink-share'/>
+                          <b:include cond='(data:inkBy.share or data:inkByAll)' data='post' name='ink-share'/>
                         </div>
                       </b:if>
                     </header>
@@ -1782,7 +2022,7 @@ body#layout .section { display: block; }
 
                     <b:if cond='data:view.isPost'>
                       <footer class='ink-article__footer'>
-                        <b:if cond='data:post.labels.notEmpty'>
+                        <b:if cond='data:post.labels.notEmpty and (data:inkBy.labels or data:inkByAll)'>
                           <ul aria-label='Topics' class='ink-article__tags'>
                             <b:loop values='data:post.labels' var='label'>
                               <li><a class='ink-tag' expr:href='data:label.url' rel='tag'><data:label.name/></a></li>
@@ -1790,12 +2030,13 @@ body#layout .section { display: block; }
                           </ul>
                         </b:if>
                         <div class='ink-article__share'>
+                          <b:attr cond='!(data:inkBy.share or data:inkByAll)' name='hidden' value='hidden'/>
                           <p class='ink-article__share-text'>Enjoyed this article? Pass it on.</p>
                           <b:include data='post' name='ink-share'/>
                         </div>
                       </footer>
 
-                      <b:if cond='data:post.author.name'>
+                      <b:if cond='data:post.author.name and (data:inkBy.author or data:inkByAll)'>
                         <aside aria-label='About the author' class='ink-author'>
                           <b:include data='{ image: data:post.author.authorPhoto.image, size: 80, large: true }' name='ink-avatar'/>
                           <div>
@@ -1805,7 +2046,7 @@ body#layout .section { display: block; }
                               <p class='ink-author__bio'><data:post.author.aboutMe/></p>
                             </b:if>
                             <b:if cond='data:post.author.profileUrl'>
-                              <a class='ink-author__link' expr:href='data:post.author.profileUrl' rel='author'>View profile<b:include data='{ name: "arrow-right" }' name='ink-icon'/></a>
+                              <a class='ink-author__link' expr:href='data:post.author.profileUrl' rel='author'><data:messages.visitProfile/><b:include data='{ name: "arrow-right" }' name='ink-icon'/></a>
                             </b:if>
                           </div>
                         </aside>
@@ -1815,13 +2056,13 @@ body#layout .section { display: block; }
                         <nav aria-label='More articles' class='ink-post-nav'>
                           <b:if cond='data:newerPageUrl'>
                             <a class='ink-post-nav__newer' expr:href='data:newerPageUrl' rel='prev'>
-                              <span class='ink-post-nav__dir'><b:include data='{ name: "arrow-left" }' name='ink-icon'/>Newer</span>
+                              <span class='ink-post-nav__dir'><b:include data='{ name: "arrow-left" }' name='ink-icon'/><data:messages.newer/></span>
                               <span class='ink-post-nav__title'>Read the next article</span>
                             </a>
                           </b:if>
                           <b:if cond='data:olderPageUrl'>
                             <a class='ink-post-nav__older' expr:href='data:olderPageUrl' rel='next'>
-                              <span class='ink-post-nav__dir'>Older<b:include data='{ name: "arrow-right" }' name='ink-icon'/></span>
+                              <span class='ink-post-nav__dir'><data:messages.older/><b:include data='{ name: "arrow-right" }' name='ink-icon'/></span>
                               <span class='ink-post-nav__title'>Read the previous article</span>
                             </a>
                           </b:if>
@@ -1830,7 +2071,7 @@ body#layout .section { display: block; }
 
                       <b:if cond='data:post.labels.notEmpty'>
                         <section aria-labelledby='ink-related-title' class='ink-related' data-ink-max='3' expr:data-ink-post='data:post.id' hidden='hidden' id='ink-related'>
-                          <div class='ink-section-title'><h2 class='ink-section-title__text' id='ink-related-title'>Keep reading</h2></div>
+                          <div class='ink-section-title'><h2 class='ink-section-title__text' id='ink-related-title'><data:messages.keepReading/></h2></div>
                           <div class='ink-grid ink-grid--3 ink-related__grid'/>
                           <b:loop values='data:post.labels' var='label'>
                             <span class='ink-related__label' expr:data-label='data:label.name' hidden='hidden'/>
@@ -1873,7 +2114,7 @@ body#layout .section { display: block; }
                     </div>
                     <b:include data='{ id: "error" }' name='ink-search-form'/>
                     <div class='ink-error-page__actions'>
-                      <a class='ink-btn ink-btn--solid' expr:href='data:blog.homepageUrl'>Go to the homepage</a>
+                      <a class='ink-btn ink-btn--solid' expr:href='data:blog.homepageUrl'><data:messages.home/></a>
                     </div>
                   </section>
                 </b:includable>
@@ -1882,33 +2123,14 @@ body#layout .section { display: block; }
           </div>
 
           <aside aria-label='Sidebar' class='ink-sidebar'>
-            <b:section id='ink-sidebar' name='Sidebar' preferred='yes' showaddelement='yes'>
+            <b:section class='ink-gadgets' id='ink-sidebar' name='Sidebar' preferred='yes' showaddelement='yes'>
               <b:widget id='Profile1' locked='false' title='About' type='Profile' version='2' visible='true'>
                 <b:widget-settings>
                   <b:widget-setting name='showaboutme'>true</b:widget-setting>
                   <b:widget-setting name='showlocation'>false</b:widget-setting>
                 </b:widget-settings>
                 <b:includable id='main' var='this'>
-                  <b:include name='ink-widget-title'/>
-                  <b:if cond='data:team'>
-                    <b:include name='content'/>
-                  <b:else/>
-                    <div class='ink-profile'>
-                      <div class='ink-profile__head'>
-                        <b:include data='{ image: data:authorPhoto.image, size: 80, large: true }' name='ink-avatar'/>
-                        <div>
-                          <p class='ink-profile__name'><data:displayname/></p>
-                          <b:if cond='data:showlocation and data:location != ""'>
-                            <p class='ink-profile__location'><data:location/></p>
-                          </b:if>
-                        </div>
-                      </div>
-                      <b:if cond='data:showaboutme and data:aboutme != ""'>
-                        <p class='ink-profile__bio'><data:aboutme/></p>
-                      </b:if>
-                      <a class='ink-profile__link' expr:href='data:userUrl' rel='author'>View full profile<b:include data='{ name: "arrow-right" }' name='ink-icon'/></a>
-                    </div>
-                  </b:if>
+                  <b:include name='ink-profile'/>
                 </b:includable>
               </b:widget>
 
@@ -1920,29 +2142,7 @@ body#layout .section { display: block; }
                   <b:widget-setting name='timeRange'>LAST_MONTH</b:widget-setting>
                 </b:widget-settings>
                 <b:includable id='main' var='this'>
-                  <b:with value='data:view.isPost ? data:posts filter (p => p.id != data:view.postId) : data:posts' var='list'>
-                    <b:if cond='data:list.notEmpty'>
-                      <b:include name='ink-widget-title'/>
-                      <ol class='ink-popular'>
-                        <b:loop index='i' values='data:list' var='post'>
-                          <li class='ink-popular__item'>
-                            <b:if cond='data:i == 0 and data:this.postDisplay.showFeaturedImage and data:post.featuredImage'>
-                              <a aria-hidden='true' class='ink-popular__thumb' expr:href='data:post.url' tabindex='-1'>
-                                <b:include data='{ image: data:post.featuredImage, width: 640, ratio: "3:2", widths: [320, 480, 640], sizes: "(min-width: 1100px) 320px, 100vw" }' name='ink-img'/>
-                              </a>
-                            </b:if>
-                            <div>
-                              <h3 class='ink-popular__title'><a expr:href='data:post.url'><b:eval expr='data:post.title != "" ? data:post.title : "Untitled"'/></a></h3>
-                              <b:if cond='data:this.postDisplay.showSnippet and data:post.snippets.short != ""'>
-                                <p class='ink-popular__snippet'><data:post.snippets.short/></p>
-                              </b:if>
-                              <div class='ink-meta'><b:include data='{ date: data:post.date }' name='ink-date'/></div>
-                            </div>
-                          </li>
-                        </b:loop>
-                      </ol>
-                    </b:if>
-                  </b:with>
+                  <b:include name='ink-popular'/>
                 </b:includable>
               </b:widget>
 
@@ -1955,20 +2155,7 @@ body#layout .section { display: block; }
                   <b:widget-setting name='showFreqNumbers'>true</b:widget-setting>
                 </b:widget-settings>
                 <b:includable id='main' var='this'>
-                  <b:if cond='data:labels.notEmpty'>
-                    <b:include name='ink-widget-title'/>
-                    <ul class='ink-tags'>
-                      <b:loop values='data:labels' var='label'>
-                        <li>
-                          <a class='ink-tag' expr:href='data:label.url'>
-                            <b:attr cond='data:view.isLabelSearch and data:view.search.label == data:label.name' name='aria-current' value='page'/>
-                            <data:label.name/>
-                            <b:if cond='data:this.showFreqNumbers'><span class='ink-tag__count'><data:label.count/></span></b:if>
-                          </a>
-                        </li>
-                      </b:loop>
-                    </ul>
-                  </b:if>
+                  <b:include name='ink-labels'/>
                 </b:includable>
               </b:widget>
 
@@ -2013,6 +2200,14 @@ body#layout .section { display: block; }
       </b:if>
     </main>
 
+    <b:if cond='data:view.isLayoutMode or data:widgets any (w => w.sectionId == "ink-bottom")'>
+      <div class='ink-band ink-band--bottom'>
+        <div class='ink-container ink-gadgets'>
+          <b:section id='ink-bottom' name='Full width: above the footer (all pages)' showaddelement='yes'/>
+        </div>
+      </div>
+    </b:if>
+
     <!-- ================================================================ Footer -->
     <footer class='ink-footer' role='contentinfo'>
       <div class='ink-container'>
@@ -2020,7 +2215,7 @@ body#layout .section { display: block; }
           <div class='ink-footer__intro'>
             <a class='ink-footer__brand' expr:href='data:blog.homepageUrl'><data:blog.title/></a>
             <div class='ink-footer__about'>
-              <b:section id='ink-footer-about' maxwidgets='1' name='Footer: about text' showaddelement='no'>
+              <b:section class='ink-gadgets' id='ink-footer-about' name='Footer: about text' showaddelement='yes'>
                 <b:widget id='HTML1' locked='false' title='About' type='HTML' version='2' visible='true'>
                   <b:widget-settings>
                     <b:widget-setting name='content'><![CDATA[A beautiful space for ideas. Edit this text in Layout › Footer: about text.]]></b:widget-setting>
@@ -2033,7 +2228,7 @@ body#layout .section { display: block; }
             </div>
           </div>
           <div class='ink-footer__cols'>
-            <b:section id='ink-footer-links' name='Footer: link columns' showaddelement='yes'>
+            <b:section class='ink-gadgets' id='ink-footer-links' name='Footer: link columns' showaddelement='yes'>
               <b:widget id='LinkList1' locked='false' title='Explore' type='LinkList' version='2' visible='true'>
                 <b:widget-settings>
                   <b:widget-setting name='sorting'>NONE</b:widget-setting>
@@ -2069,27 +2264,38 @@ body#layout .section { display: block; }
         </div>
 
         <div class='ink-footer__bottom'>
-          <p class='ink-footer__copy'>© <span data-ink-year=''/> <data:blog.title/></p>
-          <b:section id='ink-footer-bottom' maxwidgets='1' name='Footer: attribution' showaddelement='no'>
+          <b:section id='ink-footer-bottom' name='Footer: copyright and attribution' showaddelement='yes'>
+            <b:widget id='HTML901' locked='false' title='Copyright' type='HTML' version='2' visible='true'>
+              <b:widget-settings>
+                <b:widget-setting name='content'><![CDATA[[auto]]]></b:widget-setting>
+              </b:widget-settings>
+              <b:includable id='main' var='this'>
+                <div class='ink-footer__copy'>
+                  <b:if cond='(data:content + "") contains "[auto]"'>© <span data-ink-year=''/> <data:blog.title/><b:else/><data:content/></b:if>
+                </div>
+              </b:includable>
+            </b:widget>
             <b:widget id='Attribution1' locked='true' title='' type='Attribution' version='2' visible='true'>
               <b:widget-settings>
                 <b:widget-setting name='copyright'/>
               </b:widget-settings>
             </b:widget>
           </b:section>
-          <p class='ink-footer__credit'>Theme: <a href='https://github.com/katulubapaul/BloggerTemplate' rel='noopener'>INKORA</a></p>
+          <b:if cond='data:skin.vars.ink_opt_credit != "2px"'><p class='ink-footer__credit'>Theme: <a href='https://github.com/katulubapaul/BloggerTemplate' rel='noopener'>INKORA</a></p></b:if>
         </div>
       </div>
     </footer>
   </div>
+  </b:with>
+  </b:with>
 
   <!-- Strings and settings for the theme script. Translate or adjust here. -->
-  <script id='ink-config' type='application/json'>{"relatedCount": 3, "wordsPerMinute": 220, "i18n": {"minRead": "min read", "copied": "Link copied", "copyLink": "Copy link", "openMenu": "Open menu", "closeMenu": "Close menu", "toDark": "Switch to dark mode", "toLight": "Switch to light mode", "loadError": "These articles could not be loaded.", "browse": "Browse all", "untitled": "Untitled"}}</script>
+  <script id='ink-config' type='application/json'>{"relatedCount": 3, "wordsPerMinute": 220, "i18n": {"minRead": "min read", "copied": "<data:messages.linkCopiedToClipboard.jsonEscaped/>", "copyLink": "<data:messages.copyToClipboard.jsonEscaped/>", "openMenu": "Open menu", "closeMenu": "Close menu", "toDark": "Switch to dark mode", "toLight": "Switch to light mode", "loadError": "These articles could not be loaded.", "browse": "Browse all", "untitled": "<data:messages.noTitle.jsonEscaped/>", "viewAll": "<data:messages.viewAll.jsonEscaped/>"}}</script>
 
   <b:if cond='!data:view.isLayoutMode'>
     <script>/*<![CDATA[*/
 //@inkora-main:begin
-/*! INKORA 1.0.1 | MIT | https://github.com/katulubapaul/BloggerTemplate */
+/*! INKORA 1.1.0 | MIT | https://github.com/katulubapaul/BloggerTemplate */
 /*
   Progressive enhancements for the INKORA Blogger theme.
   Everything essential (posts, navigation, search, pagination, comments) works
@@ -2208,6 +2414,19 @@ body#layout .section { display: block; }
       if (desktop.addEventListener) desktop.addEventListener('change', onDesktop);
       else if (desktop.addListener) desktop.addListener(onDesktop);
     }
+  }
+
+  // Mark the menu link of the current page (covers Link List menus and relative links).
+  if (nav && !$('[aria-current="page"]', nav)) {
+    var here = location.pathname.replace(/\/+$/, '') || '/';
+    $$('a[href]', nav).forEach(function (link) {
+      if (link.host !== location.host) return;
+      var path = link.pathname.replace(/\/+$/, '') || '/';
+      if (path === here && (path !== '/search' || link.search === location.search)) {
+        link.setAttribute('aria-current', 'page');
+        if (link.parentNode.tagName === 'LI') link.parentNode.classList.add('is-current');
+      }
+    });
   }
 
   /* --------------------------------------------------------------- Search panel */
