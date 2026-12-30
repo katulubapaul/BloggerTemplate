@@ -1,4 +1,4 @@
-/*! INKORA 1.0.0 | MIT | https://github.com/katulubapaul/BloggerTemplate */
+/*! INKORA 1.0.1 | MIT | https://github.com/katulubapaul/BloggerTemplate */
 /*
   Progressive enhancements for the INKORA Blogger theme.
   Everything essential (posts, navigation, search, pagination, comments) works

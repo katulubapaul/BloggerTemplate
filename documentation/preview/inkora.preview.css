@@ -3,7 +3,7 @@
   INKORA — A beautiful space for ideas.
   An open-source editorial theme for Google Blogger.
 
-  Version : 1.0.0
+  Version : 1.0.1
   License : MIT
   Source  : https://github.com/katulubapaul/BloggerTemplate
 
@@ -300,6 +300,7 @@ a.ink-kicker:hover { color: var(--ink-text); }
 }
 
 .ink-header__brand { flex: 1 1 auto; min-width: 0; }
+.ink-header__brand .section, .ink-header__brand .widget { min-width: 0; }
 .ink-header__actions { display: flex; align-items: center; gap: 4px; margin-inline-start: auto; }
 
 .ink-brand { display: flex; align-items: center; gap: 16px; min-width: 0; }
@@ -318,6 +319,8 @@ a.ink-kicker:hover { color: var(--ink-text); }
 .ink-brand__logo { display: block; width: auto; max-height: 40px; max-width: 220px; }
 .ink-brand__tagline {
   display: none;
+  max-width: 32ch;
+  min-width: 0;
   padding-inline-start: 16px;
   border-inline-start: 1px solid var(--ink-border);
   color: var(--ink-muted);
@@ -376,7 +379,7 @@ html[data-theme='dark'] .ink-theme-toggle .ink-icon--moon { display: none; }
 .ink-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 55;
+  z-index: 45; /* below .ink-header (50), which contains the menu panel */
   background: rgba(0, 0, 0, .4);
   opacity: 0;
   visibility: hidden;
@@ -448,11 +451,15 @@ html[data-theme='dark'] .ink-theme-toggle .ink-icon--moon { display: none; }
 }
 [dir='rtl'] .ink-progress { transform-origin: 100% 50%; }
 
+@media (min-width: 1200px) {
+  .ink-home .ink-brand__tagline { display: block; }
+}
+
 @media (min-width: 900px) {
   .ink-menu-toggle, .ink-nav__head { display: none; }
   .ink-header__bar { gap: 32px; }
-  .ink-header__brand { flex: 0 1 auto; }
-  .ink-home .ink-brand__tagline { display: block; }
+  .ink-header__brand { flex: 0 1 auto; max-width: 50%; }
+  .ink-nav { flex: 1 1 0; }
   .ink-nav, .no-js .ink-nav {
     position: static;
     flex: 1 1 auto;
@@ -543,7 +550,11 @@ html[data-theme='dark'] .ink-theme-toggle .ink-icon--moon { display: none; }
 .ink-hero__media img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ink-ease); }
 .ink-hero:hover .ink-hero__media img { transform: scale(1.02); }
 .ink-hero__body { display: flex; flex-direction: column; justify-content: center; gap: calc(var(--ink-u) * 2); }
-.ink-hero__title { font-size: clamp(2rem, 1.35rem + 2.6vw, 3.375rem); font-weight: 600; line-height: 1.06; letter-spacing: -.02em; }
+/* Hyphenate long words; break them only as a last resort. */
+.ink-hero__title, .ink-article__title, .ink-card__title, .ink-page-header__title { overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; }
+.ink-hero__body { container-type: inline-size; }
+/* Sized to its column (cqi) so long words fit; the first value is for older browsers. */
+.ink-hero__title { font-size: clamp(1.875rem, 1.2rem + 2.2vw, 3rem); font-size: clamp(1.75rem, 9.5cqi, 3.25rem); font-weight: 600; line-height: 1.06; letter-spacing: -.02em; }
 .ink-hero__title a { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .4s var(--ink-ease), color .2s; }
 .ink-hero__title a:hover { color: var(--ink-text); background-size: 100% 1px; }
 .ink-hero__excerpt { color: var(--ink-muted); font-size: clamp(1.0625rem, 1rem + .3vw, 1.25rem); line-height: 1.55; max-width: 60ch; }
@@ -969,6 +980,53 @@ html[data-theme='dark'] .ink-theme-toggle .ink-icon--moon { display: none; }
 .BlogArchive .post-count { color: var(--ink-muted); font-size: .8125rem; }
 .BlogArchive .zippy { display: inline-block; width: 1em; color: var(--ink-muted); }
 .BlogArchive details summary { cursor: pointer; }
+
+/* Any gadget using Blogger's default markup, in the main column or the sidebar */
+.ink-primary .widget:not(.Blog) { margin-top: calc(var(--ink-u) * 6); }
+.ink-primary .widget:not(.Blog) > h2, .ink-primary .widget:not(.Blog) > h3,
+.ink-sidebar .widget > h3, .ink-footer .widget > h3 {
+  margin: 0 0 calc(var(--ink-u) * 2.5);
+  padding-top: calc(var(--ink-u) * 1.5);
+  border-top: 2px solid var(--ink-text);
+  font-family: var(--ink-sans);
+  font-size: .8125rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+.ink-primary .widget:not(.Blog) ul, .ink-primary .widget:not(.Blog) ol { list-style: none; }
+.ink-primary .widget:not(.Blog) li { padding-block: 8px; border-bottom: 1px solid var(--ink-border); }
+.ink-primary .widget:not(.Blog) li:empty { display: none; }
+.ink-primary .widget:not(.Blog) a:hover { color: var(--ink-accent); }
+.widget img { max-width: 100%; height: auto; border-radius: var(--ink-radius); }
+.widget .widget-content { min-width: 0; }
+.Image .caption { display: block; margin-top: 8px; color: var(--ink-muted); font-size: .875rem; }
+.BlogSearch form, .BlogSearch .search-input { display: flex; gap: 8px; width: 100%; }
+.BlogSearch .search-input { flex: 1 1 auto; }
+.BlogSearch input[type='text'], .BlogSearch input[type='search'], .BlogSearch input:not([type]), .BlogSearch .gsc-input {
+  flex: 1 1 auto; width: 100%; min-width: 0; min-height: 44px; padding: 8px 14px;
+  border: 1px solid var(--ink-border); border-radius: var(--ink-radius); background: var(--ink-surface); color: var(--ink-text);
+}
+.BlogSearch input[type='submit'], .BlogSearch button, .BlogSearch .gsc-search-button input {
+  min-height: 44px; padding: 8px 18px; border: 1px solid var(--ink-accent); border-radius: var(--ink-radius);
+  background: var(--ink-accent); color: var(--ink-on-accent); font-weight: 600; cursor: pointer;
+}
+.BlogSearch table { width: 100%; border-collapse: collapse; }
+.ReportAbuse a { color: var(--ink-muted); font-size: .8125rem; }
+.ReportAbuse h3 { display: none; }
+.PopularPosts .item-thumbnail { margin: 0 12px 8px 0; float: left; }
+.PopularPosts .item-thumbnail img { width: 72px; height: 72px; object-fit: cover; }
+.PopularPosts .item-title { font-family: var(--ink-serif); font-size: 1.0625rem; font-weight: 600; line-height: 1.3; }
+.PopularPosts .item-snippet { color: var(--ink-muted); font-size: .875rem; }
+.PopularPosts li::after, .PopularPosts .post::after { content: ""; display: block; clear: both; }
+.Label .label-size { display: inline-block; margin: 0 6px 8px 0; }
+.Label .label-count, .BlogArchive .post-count, .Label .label-size .label-count { margin-inline-start: 6px; color: var(--ink-muted); font-size: .8125rem; }
+.BlogArchive .post-count-link + .post-count { margin-inline-start: 6px; }
+.LinkList ul, .PageList ul, .Label ul, .BlogArchive ul { list-style: none; }
+.Profile .profile-img { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; }
+.Profile .profile-name-link, .Profile .profile-link { color: var(--ink-accent); font-weight: 600; }
+.Profile .profile-textblock { color: var(--ink-muted); }
 
 /* Generic HTML/Text gadgets */
 .ink-sidebar .HTML .widget-content, .ink-sidebar .Text .widget-content { color: var(--ink-muted); }

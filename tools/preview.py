@@ -179,7 +179,7 @@ def sidebar():
 </div></aside>"""
 
 
-def page(title, body_class, main, hero="", topics="", progress=False, extra_head=""):
+def page(title, body_class, main, hero="", topics="", progress=False, extra_head="", tagline=TAGLINE):
     nav_items = [("Home", "index.html"), ("Technology", "label.html"), ("Culture", "label.html"), ("Design", "label.html"), ("Ideas", "label.html"), ("About", "post.html")]
     current = " class='is-current'"
     nav = "".join(f"<li{current if t == 'Home' and 'ink-home' in body_class else ''}><a href='{u}'>{t}</a></li>" for t, u in nav_items)
@@ -211,7 +211,7 @@ def page(title, body_class, main, hero="", topics="", progress=False, extra_head
     <button aria-controls='ink-nav' aria-expanded='false' aria-label='Open menu' class='ink-icon-btn ink-menu-toggle' type='button'>{icon('menu')}</button>
     <div class='ink-header__brand'><div class='ink-brand-section section' id='ink-header'><div class='widget Header' id='Header1'>
       <div class='ink-brand'><{brand_tag} class='ink-brand__title'><a href='index.html' rel='home'><span class='ink-brand__text'>{BLOG}</span></a></{brand_tag}>
-      <p class='ink-brand__tagline'>{TAGLINE}</p></div></div></div></div>
+      <p class='ink-brand__tagline'>{tagline}</p></div></div></div></div>
     <nav aria-label='Main' class='ink-nav' id='ink-nav'>
       <div class='ink-nav__head'><span class='ink-nav__label'>Menu</span><button aria-label='Close menu' class='ink-icon-btn ink-nav__close' type='button'>{icon('close')}</button></div>
       <div class='section' id='ink-navigation'><div class='widget PageList' id='PageList1'><ul class='ink-nav__list'>{nav}</ul></div></div>
@@ -397,6 +397,30 @@ def feed(posts):
     return json.dumps({"feed": {"entry": entries}})
 
 
+# Gadgets kept from a previous theme render with Blogger's default markup.
+LEGACY_GADGETS = """
+<div class='widget Text' id='Text1'><h2 class='title'>Hi, this is my blog / the place where I write</h2><div class='widget-content'>Notes, lessons and book reviews.</div></div>
+<div class='widget ReportAbuse' id='ReportAbuse1'><h3 class='title'><a class='report_abuse' href='#'>Report Abuse</a></h3></div>
+<div class='widget BlogSearch' id='BlogSearch1'><h3 class='title'>Search This Blog</h3><div class='widget-content'><div id='BlogSearch1_form'><form action='search.html'><table class='gsc-search-box'><tbody><tr><td class='gsc-input'><input autocomplete='off' class='gsc-input' name='q' size='10' title='search' type='text' value=''/></td><td class='gsc-search-button'><input class='gsc-search-button' title='search' type='submit' value='Search'/></td></tr></tbody></table></form></div></div></div>
+<div class='widget Image' id='Image1'><h2>About me</h2><div class='widget-content'><img alt='' height='200' src='images/cover-6.svg' width='300'/><br/><span class='caption'>Hi there, I write about ICT, books and lessons.</span></div></div>
+<div class='widget LinkList' id='LinkList9'><h2>Labels</h2><div class='widget-content'><ul><li><a href='#'>Home</a></li><li><a href='#'>Book Reviews</a></li><li><a href='#'>Lessons</a></li></ul></div></div>
+<div class='widget PopularPosts' id='PopularPosts2'><h2>Popular Posts</h2><div class='widget-content popular-posts'><ul><li><div class='item-thumbnail-only'><div class='item-thumbnail'><a href='#'><img alt='' src='images/cover-2.svg'/></a></div><div class='item-title'><a href='#'>Why the best cities are built for walking</a></div></div></li><li></li></ul></div></div>
+<div class='widget BlogArchive' id='BlogArchive2'><h2>Archive</h2><div class='widget-content'><ul class='flat'><li class='archivedate'><a class='post-count-link' href='#'>February 2025</a><span class='post-count'>1</span></li></ul></div></div>
+"""
+
+
+def existing_blog():
+    tagline = ("Hi there, I am Katuluba Paul and this is my personal blog where I share some of my interests, "
+               "knowledge, lessons, the books I love and more others. I wish you enjoy")
+    hero = f"""<div class='ink-container ink-hero-wrap'><div class='ink-hero-section section' id='ink-hero'><div class='widget FeaturedPost' id='FeaturedPost1'>
+<article class='ink-hero'><a aria-hidden='true' class='ink-hero__media' href='post.html' tabindex='-1'><img alt='' height='750' src='{img_url(3)}' width='1200'/></a>
+<div class='ink-hero__body'><a class='ink-kicker' href='label.html'>Personal</a><h2 class='ink-hero__title'><a href='post.html'>HOW I FELL INTO A TRAP OF CHASING PROFESSIONALISM RATHER THAN MONEY.</a></h2>
+<p class='ink-hero__excerpt'>At the beginning of my ordinary level, I got a chance to interact with better minds.</p><div class='ink-meta'><span class='ink-meta__author'>Katuluba Paul</span><time>Feb 3, 2025</time></div></div></article>
+</div></div></div>"""
+    main = "</div>" + LEGACY_GADGETS + "<div class='widget Blog' hidden=''>"
+    return page(f"{BLOG}", "ink-home ink-list", main, hero=hero, tagline=tagline)
+
+
 def main():
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -406,7 +430,7 @@ def main():
     (OUT / "inkora.preview.css").write_text(resolve_css(CSS), encoding="utf-8")
     shutil.copy(ROOT / "assets" / "js" / "inkora.js", OUT / "inkora.js")
     pages = {"index.html": home(), "post.html": post(), "label.html": label(), "search.html": search(),
-             "search-empty.html": search_empty(), "404.html": error()}
+             "search-empty.html": search_empty(), "404.html": error(), "existing-blog.html": existing_blog()}
     for name, content in pages.items():
         (OUT / name).write_text(content, encoding="utf-8")
     labelled = {"Technology": [POSTS[3], POSTS[6], POSTS[0], POSTS[2]], "Culture": [POSTS[1], POSTS[4], POSTS[8], POSTS[5]],

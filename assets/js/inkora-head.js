@@ -1,4 +1,4 @@
-/*! INKORA 1.0.0 | MIT | colour mode bootstrap */
+/*! INKORA 1.0.1 | MIT | colour mode bootstrap */
 (function (d) {
   var h = d.documentElement;
   var scheme = h.getAttribute('data-scheme') || 'auto';

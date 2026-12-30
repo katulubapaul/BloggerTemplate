@@ -98,3 +98,4 @@ Read the [changelog](../CHANGELOG.md) before updating.
 | Dates show the wrong month name language | Translate the month names in the `ink-date` includable (see the customization guide). |
 | The menu shows only "Home" | Edit the **Main navigation** gadget and add pages or links. |
 | Old gadgets disappeared | They had no place in INKORA. Add them again in **Layout**. |
+| Gadgets from my old theme appear in the sidebar | Blogger moves gadgets that INKORA has no place for into the sidebar. In **Layout**, delete the ones you don't need (INKORA already has search, an About box, labels, popular posts and an archive), or drag them to another section. |

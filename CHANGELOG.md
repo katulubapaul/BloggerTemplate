@@ -6,6 +6,25 @@ All notable changes to INKORA are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-30
+
+### Fixed
+
+- Mobile menu could not be used: the backdrop covered the menu panel, so taps closed the menu instead of opening
+  links.
+- A long blog description overlapped the desktop menu. It is now shortened with an ellipsis and only shown on
+  wide screens.
+- Long words in the featured headline (such as all-caps titles) broke in the middle. The headline now scales to
+  its column and hyphenates.
+- Gadgets kept from a previous theme, or added later, appeared unstyled with bullet points. Blogger's default
+  gadget markup (Search, Image, Text, Popular Posts, Labels, Link List, Archive, Profile, Report Abuse) is now
+  styled to match.
+- Post counts in the archive ran into the month name.
+
+### Changed
+
+- The sidebar is now the section where Blogger places gadgets from a previous theme, instead of the main column.
+
 ## [1.0.0] - 2026-12-30
 
 First public release.
@@ -31,5 +50,6 @@ First public release.
 - Tools: `build.py` (inline assets), `validate.py` (Blogger save rules), `preview.py` (static design preview).
 - Documentation: installation, customization, features and development guides.
 
-[Unreleased]: https://github.com/katulubapaul/BloggerTemplate/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/katulubapaul/BloggerTemplate/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/katulubapaul/BloggerTemplate/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/katulubapaul/BloggerTemplate/releases/tag/v1.0.0
