@@ -1,0 +1,26 @@
+name: Validate theme
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check inkora.xml is built from assets/
+        run: python3 tools/build.py --check
+      - name: Validate against Blogger's rules
+        run: python3 tools/validate.py
+      - name: Check XML with xmllint
+        run: xmllint --noout inkora.xml
+      - name: Check the design preview builds
+        run: python3 tools/preview.py

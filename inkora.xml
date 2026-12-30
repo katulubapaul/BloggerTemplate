@@ -1,0 +1,2473 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html b:css='false' b:defaultwidgetversion='2' b:layoutsVersion='3' b:responsive='true' b:templateVersion='1.0.0' class='no-js' expr:data-scheme='data:skin.vars.ink_opt_scheme == "2px" ? "dark" : (data:skin.vars.ink_opt_scheme == "1px" ? "light" : "auto")' expr:dir='data:blog.languageDirection' expr:lang='data:blog.locale' xmlns='http://www.w3.org/1999/xhtml' xmlns:b='http://www.google.com/2005/gml/b' xmlns:data='http://www.google.com/2005/gml/data' xmlns:expr='http://www.google.com/2005/gml/expr'>
+<!--
+  INKORA 1.0.0 — A beautiful space for ideas.
+  Open-source editorial theme for Google Blogger. MIT License.
+  https://github.com/katulubapaul/BloggerTemplate
+-->
+<head>
+  <meta content='width=device-width, initial-scale=1' name='viewport'/>
+  <b:include data='blog' name='all-head-content'/>
+
+  <!-- Page title: a distinct title for every kind of page -->
+  <b:if cond='data:view.isHomepage'>
+    <title><data:blog.title/></title>
+  <b:elseif cond='data:view.isLabelSearch'/>
+    <title><b:eval expr='data:view.search.label.escaped + " – " + data:blog.title'/></title>
+  <b:elseif cond='data:view.isSearch and data:view.search.query'/>
+    <title><b:eval expr='"Search: " + data:view.search.query.escaped + " – " + data:blog.title'/></title>
+  <b:elseif cond='data:view.isSearch'/>
+    <title><b:eval expr='"All articles – " + data:blog.title'/></title>
+  <b:elseif cond='data:view.isArchive'/>
+    <title><b:eval expr='data:blog.pageName.escaped + " – " + data:blog.title'/></title>
+  <b:elseif cond='data:view.isError'/>
+    <title><b:eval expr='"Page not found – " + data:blog.title'/></title>
+  <b:else/>
+    <title><b:eval expr='data:view.title.escaped + " – " + data:blog.title'/></title>
+  </b:if>
+
+  <!-- Search engines: keep result and date archive pages out of the index, follow their links -->
+  <b:if cond='data:view.isArchive or (data:view.isSearch and !data:view.isLabelSearch)'>
+    <meta content='noindex, follow' name='robots'/>
+  </b:if>
+
+  <!-- Social cards (all-head-content already writes og:url, og:title, og:description and og:image) -->
+  <meta expr:content='data:blog.title' property='og:site_name'/>
+  <meta expr:content='data:view.isPost ? "article" : "website"' property='og:type'/>
+  <meta expr:content='data:view.featuredImage ? "summary_large_image" : "summary"' name='twitter:card'/>
+  <meta expr:content='data:view.isHomepage ? data:blog.title : data:view.title.escaped' name='twitter:title'/>
+  <meta expr:content='data:view.description.escaped' name='twitter:description'/>
+  <b:if cond='data:view.featuredImage'>
+    <meta expr:content='resizeImage(data:view.featuredImage, 1200, "1200:630")' name='twitter:image'/>
+  </b:if>
+
+  <b:if cond='data:view.isHomepage'>
+    <script type='application/ld+json'>{"@context": "https://schema.org", "@type": "WebSite", "name": "<data:blog.title.jsonEscaped/>", "url": "<data:blog.homepageUrl.canonical.jsonEscaped/>"}</script>
+  </b:if>
+
+  <!-- Fonts: Inter (text) and Newsreader (headlines). Turn off in Theme › Customize › Advanced › Theme options. -->
+  <b:if cond='data:skin.vars.ink_opt_fonts != "2px"'>
+    <link href='https://fonts.googleapis.com' rel='preconnect'/>
+    <link crossorigin='anonymous' href='https://fonts.gstatic.com' rel='preconnect'/>
+    <link href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&amp;display=swap' rel='stylesheet'/>
+  </b:if>
+
+  <!-- Colour mode is applied before the first paint to avoid a flash -->
+  <script>/*<![CDATA[*/
+//@inkora-head:begin
+/*! INKORA 1.0.0 | MIT | colour mode bootstrap */
+(function (d) {
+  var h = d.documentElement;
+  var scheme = h.getAttribute('data-scheme') || 'auto';
+  var theme = null;
+  h.className = h.className.replace(/\bno-js\b/, 'js');
+  try { theme = localStorage.getItem('inkora-theme'); } catch (e) {}
+  if (theme !== 'light' && theme !== 'dark') {
+    theme = scheme === 'auto'
+      ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      : scheme;
+  }
+  h.setAttribute('data-theme', theme);
+})(document);
+//@inkora-head:end
+/*]]>*/</script>
+
+  <b:skin version='1.0.0'><![CDATA[
+/*
+===============================================================================
+  INKORA — A beautiful space for ideas.
+  An open-source editorial theme for Google Blogger.
+
+  Version : 1.0.0
+  License : MIT
+  Source  : https://github.com/katulubapaul/BloggerTemplate
+
+  This file is the source of the <b:skin> of inkora.xml.
+  Edit it here, then run `python3 tools/build.py` to copy it into the theme.
+  Values written as a dollar sign followed by (name) are Theme Designer
+  variables, declared below. Blogger replaces every dollar sign in this file,
+  comments included, so never write one for any other purpose.
+===============================================================================
+*/
+/*
+<Variable name="keycolor" description="Accent colour" type="color" default="#a4261d" value="#a4261d"/>
+
+<Group description="Light mode colours">
+  <Variable name="body.background.color" description="Page background" type="color" default="#ffffff" value="#ffffff"/>
+  <Variable name="ink.surface.color" description="Soft surface" type="color" default="#f6f5f1" value="#f6f5f1"/>
+  <Variable name="body.text.color" description="Text" type="color" default="#1c1c1c" value="#1c1c1c"/>
+  <Variable name="ink.muted.color" description="Secondary text" type="color" default="#5c5c5c" value="#5c5c5c"/>
+  <Variable name="ink.border.color" description="Lines and borders" type="color" default="#e4e2dc" value="#e4e2dc"/>
+  <Variable name="ink.accent.text.color" description="Text on accent buttons" type="color" default="#ffffff" value="#ffffff"/>
+</Group>
+
+<Group description="Dark mode colours">
+  <Variable name="ink.dark.background.color" description="Page background" type="color" default="#121212" value="#121212"/>
+  <Variable name="ink.dark.surface.color" description="Soft surface" type="color" default="#1c1c1d" value="#1c1c1d"/>
+  <Variable name="ink.dark.text.color" description="Text" type="color" default="#ecebe7" value="#ecebe7"/>
+  <Variable name="ink.dark.muted.color" description="Secondary text" type="color" default="#a8a7a2" value="#a8a7a2"/>
+  <Variable name="ink.dark.border.color" description="Lines and borders" type="color" default="#2d2d2f" value="#2d2d2f"/>
+  <Variable name="ink.dark.accent.color" description="Accent colour" type="color" default="#f08a7e" value="#f08a7e"/>
+  <Variable name="ink.dark.accent.text.color" description="Text on accent buttons" type="color" default="#1a0d0b" value="#1a0d0b"/>
+</Group>
+
+<Group description="Typography">
+  <Variable name="ink.heading.font" description="Headlines" type="font" default="normal 600 16px Newsreader, Georgia, Cambria, Times New Roman, serif" value="normal 600 16px Newsreader, Georgia, Cambria, Times New Roman, serif"/>
+  <Variable name="body.text.font" description="Interface text" type="font" default="normal 400 17px Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif" value="normal 400 17px Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"/>
+  <Variable name="ink.post.font" description="Article text" type="font" default="normal 400 19px Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif" value="normal 400 19px Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"/>
+</Group>
+
+<Group description="Layout and spacing">
+  <Variable name="ink.container.width" description="Page width" type="length" default="1200px" min="960px" max="1600px" value="1200px"/>
+  <Variable name="ink.content.width" description="Article text width" type="length" default="700px" min="560px" max="900px" value="700px"/>
+  <Variable name="ink.sidebar.width" description="Sidebar width" type="length" default="320px" min="240px" max="420px" value="320px"/>
+  <Variable name="ink.space.unit" description="Spacing scale" type="length" default="8px" min="6px" max="12px" value="8px"/>
+  <Variable name="ink.radius" description="Corner rounding" type="length" default="4px" min="0" max="24px" value="4px"/>
+</Group>
+
+<Group description="Theme options (slide to choose)">
+  <Variable name="ink.opt.scheme" description="Colour mode | (1) Light (2) Dark (3) Follow the device" type="length" default="3px" min="1px" max="3px" value="3px"/>
+  <Variable name="ink.opt.fonts" description="Web fonts | (1) Load Inter and Newsreader (2) Use only the fonts chosen above" type="length" default="1px" min="1px" max="2px" value="1px"/>
+  <Variable name="ink.opt.sticky" description="Header | (1) Sticky (2) Scrolls with the page" type="length" default="1px" min="1px" max="2px" value="1px"/>
+  <Variable name="ink.opt.list" description="Article lists | (1) Grid (2) List" type="length" default="1px" min="1px" max="2px" value="1px"/>
+  <Variable name="ink.opt.ratio" description="Card images | (1) 3:2 (2) 16:9 (3) 4:3 (4) Square" type="length" default="1px" min="1px" max="4px" value="1px"/>
+  <Variable name="ink.opt.readtime" description="Reading time | (1) Show (2) Hide" type="length" default="1px" min="1px" max="2px" value="1px"/>
+  <Variable name="ink.opt.dropcap" description="Drop cap on articles | (1) Off (2) On" type="length" default="1px" min="1px" max="2px" value="1px"/>
+  <Variable name="ink.opt.postsidebar" description="Sidebar on articles | (1) Hide (2) Show" type="length" default="1px" min="1px" max="2px" value="1px"/>
+  <Variable name="ink.opt.progress" description="Reading progress bar | (1) Show (2) Hide" type="length" default="1px" min="1px" max="2px" value="1px"/>
+</Group>
+*/
+
+/* -----------------------------------------------------------------------------
+   1. Design tokens
+----------------------------------------------------------------------------- */
+:root {
+  --ink-bg: $(body.background.color);
+  --ink-surface: $(ink.surface.color);
+  --ink-text: $(body.text.color);
+  --ink-muted: $(ink.muted.color);
+  --ink-border: $(ink.border.color);
+  --ink-accent: $(keycolor);
+  --ink-on-accent: $(ink.accent.text.color);
+
+  --ink-serif: $(ink.heading.font.family);
+  --ink-sans: $(body.text.font.family);
+  --ink-base-size: $(body.text.font.size);
+  --ink-post-family: $(ink.post.font.family);
+  --ink-post-size: $(ink.post.font.size);
+
+  --ink-container: $(ink.container.width);
+  --ink-measure: $(ink.content.width);
+  --ink-sidebar: $(ink.sidebar.width);
+  --ink-u: $(ink.space.unit);
+  --ink-radius: $(ink.radius);
+
+  --ink-gutter: clamp(1rem, 4vw, 2.5rem);
+  --ink-gap: calc(var(--ink-u) * 4);
+  --ink-section: calc(var(--ink-u) * 8);
+  --ink-ratio: 3 / 2;
+  --ink-header-h: 64px;
+  --ink-ease: cubic-bezier(.2, .7, .2, 1);
+  --ink-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 8px 24px rgba(0, 0, 0, .06);
+  --ink-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, Liberation Mono, monospace;
+  color-scheme: light;
+}
+
+html[data-theme='dark'] {
+  --ink-bg: $(ink.dark.background.color);
+  --ink-surface: $(ink.dark.surface.color);
+  --ink-text: $(ink.dark.text.color);
+  --ink-muted: $(ink.dark.muted.color);
+  --ink-border: $(ink.dark.border.color);
+  --ink-accent: $(ink.dark.accent.color);
+  --ink-on-accent: $(ink.dark.accent.text.color);
+  --ink-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .35);
+  color-scheme: dark;
+}
+
+/* Without JavaScript, "Follow the device" still works. */
+@media (prefers-color-scheme: dark) {
+  html[data-scheme='auto']:not([data-theme]) {
+    --ink-bg: $(ink.dark.background.color);
+    --ink-surface: $(ink.dark.surface.color);
+    --ink-text: $(ink.dark.text.color);
+    --ink-muted: $(ink.dark.muted.color);
+    --ink-border: $(ink.dark.border.color);
+    --ink-accent: $(ink.dark.accent.color);
+    --ink-on-accent: $(ink.dark.accent.text.color);
+    color-scheme: dark;
+  }
+}
+
+.ink-ratio-2 { --ink-ratio: 16 / 9; }
+.ink-ratio-3 { --ink-ratio: 4 / 3; }
+.ink-ratio-4 { --ink-ratio: 1 / 1; }
+
+/* -----------------------------------------------------------------------------
+   2. Base
+----------------------------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--ink-header-h) + 16px);
+}
+
+body {
+  margin: 0;
+  background: var(--ink-bg);
+  color: var(--ink-text);
+  font-family: var(--ink-sans);
+  font-size: var(--ink-base-size);
+  line-height: 1.6;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-wrap: break-word;
+}
+
+img, svg, video, iframe { max-width: 100%; }
+img { height: auto; border: 0; }
+svg { flex-shrink: 0; }
+
+a { color: inherit; text-decoration: none; }
+a:hover { color: var(--ink-accent); }
+
+h1, h2, h3, h4, h5, h6 {
+  margin: 0;
+  font-family: var(--ink-serif);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -.01em;
+  text-wrap: balance;
+}
+
+p { margin: 0; }
+ul, ol { margin: 0; padding: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+
+:focus-visible {
+  outline: 2px solid var(--ink-accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+::selection { background: var(--ink-accent); color: var(--ink-on-accent); }
+
+.ink-sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.ink-skip {
+  position: fixed;
+  top: 12px; left: 12px;
+  z-index: 1000;
+  padding: 10px 16px;
+  background: var(--ink-text);
+  color: var(--ink-bg);
+  border-radius: var(--ink-radius);
+  font-weight: 600;
+  transform: translateY(-200%);
+  transition: transform .2s var(--ink-ease);
+}
+.ink-skip:focus { transform: none; color: var(--ink-bg); }
+
+.ink-container {
+  width: 100%;
+  max-width: calc(var(--ink-container) + var(--ink-gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--ink-gutter);
+}
+
+.ink-icon { width: 20px; height: 20px; display: block; }
+
+/* Blogger widget wrappers and admin controls */
+.section { margin: 0; }
+.widget { margin: 0; }
+.widget-item-control, .item-control { display: none; }
+.blog-admin { display: none; }
+
+/* -----------------------------------------------------------------------------
+   3. Buttons and small elements
+----------------------------------------------------------------------------- */
+.ink-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 40px; height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-text);
+  transition: background-color .2s, color .2s;
+}
+.ink-icon-btn:hover { background: var(--ink-surface); color: var(--ink-accent); }
+
+.ink-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 20px;
+  border: 1px solid var(--ink-text);
+  border-radius: var(--ink-radius);
+  background: transparent;
+  color: var(--ink-text);
+  font-size: .875rem;
+  font-weight: 600;
+  letter-spacing: .02em;
+  transition: background-color .2s, color .2s, border-color .2s;
+}
+.ink-btn:hover { background: var(--ink-text); color: var(--ink-bg); }
+.ink-btn--solid { background: var(--ink-accent); border-color: var(--ink-accent); color: var(--ink-on-accent); }
+.ink-btn--solid:hover { background: var(--ink-text); border-color: var(--ink-text); color: var(--ink-bg); }
+.ink-btn .ink-icon { width: 16px; height: 16px; }
+
+.ink-kicker {
+  display: inline-block;
+  color: var(--ink-accent);
+  font-family: var(--ink-sans);
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+a.ink-kicker:hover { color: var(--ink-text); }
+
+.ink-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 0;
+  color: var(--ink-muted);
+  font-size: .8125rem;
+  line-height: 1.4;
+}
+.ink-meta > * + *::before {
+  content: "\00B7";
+  margin-inline: 8px;
+  color: var(--ink-border);
+  font-weight: 700;
+}
+.ink-meta a:hover { color: var(--ink-accent); }
+.ink-meta__author { color: var(--ink-text); font-weight: 600; }
+.ink-hide-readtime [data-ink-readtime] { display: none; }
+[data-ink-readtime]:empty { display: none; }
+
+.ink-section-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: calc(var(--ink-u) * 3);
+  padding-top: calc(var(--ink-u) * 1.5);
+  border-top: 2px solid var(--ink-text);
+  font-family: var(--ink-sans);
+  font-size: .8125rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.ink-section-title a:hover { color: var(--ink-accent); }
+.ink-section-title__text { margin: 0; font: inherit; letter-spacing: inherit; text-transform: inherit; }
+.ink-section-title__more, .ink-author__link, .ink-profile__link { display: inline-flex; align-items: center; gap: 6px; }
+.ink-section-title__more .ink-icon, .ink-author__link .ink-icon, .ink-profile__link .ink-icon { width: 14px; height: 14px; }
+.ink-section-title__more {
+  color: var(--ink-muted);
+  font-size: .75rem;
+  letter-spacing: .08em;
+  white-space: nowrap;
+}
+
+.ink-tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 1px solid var(--ink-border);
+  border-radius: 999px;
+  color: var(--ink-text);
+  font-size: .8125rem;
+  line-height: 1.3;
+  transition: border-color .2s, color .2s, background-color .2s;
+}
+.ink-tag:hover { border-color: var(--ink-accent); color: var(--ink-accent); }
+.ink-tag__count { margin-inline-start: 6px; color: var(--ink-muted); font-size: .75rem; }
+
+/* -----------------------------------------------------------------------------
+   4. Header, brand and navigation
+----------------------------------------------------------------------------- */
+.ink-header {
+  position: relative;
+  z-index: 50;
+  background: var(--ink-bg);
+  border-bottom: 1px solid var(--ink-border);
+}
+.ink-sticky .ink-header { position: sticky; top: 0; }
+
+.ink-header__bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--ink-header-h);
+}
+
+.ink-header__brand { flex: 1 1 auto; min-width: 0; }
+.ink-header__actions { display: flex; align-items: center; gap: 4px; margin-inline-start: auto; }
+
+.ink-brand { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.ink-brand__title {
+  margin: 0;
+  font-family: var(--ink-serif);
+  font-size: clamp(1.375rem, 1.1rem + 1vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ink-brand__title a { display: inline-flex; align-items: center; gap: 10px; color: var(--ink-text); }
+.ink-brand__logo { display: block; width: auto; max-height: 40px; max-width: 220px; }
+.ink-brand__tagline {
+  display: none;
+  padding-inline-start: 16px;
+  border-inline-start: 1px solid var(--ink-border);
+  color: var(--ink-muted);
+  font-size: .8125rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* A second logo for dark mode: add an Image gadget to the Header section. */
+.ink-header__brand .widget.Image { display: none; }
+.ink-header__brand .widget.Image img { display: block; max-height: 40px; width: auto; }
+html[data-theme='dark'] .ink-header__brand:has(.widget.Image img) .ink-brand__logo { display: none; }
+html[data-theme='dark'] .ink-header__brand .widget.Image:has(img) { display: block; }
+.ink-header__brand .section { display: flex; align-items: center; gap: 12px; }
+
+.ink-theme-toggle .ink-icon--sun { display: none; }
+html[data-theme='dark'] .ink-theme-toggle .ink-icon--sun { display: block; }
+html[data-theme='dark'] .ink-theme-toggle .ink-icon--moon { display: none; }
+.no-js .ink-theme-toggle, .no-js .ink-menu-toggle, .no-js .ink-search-toggle { display: none; }
+
+/* Navigation (PageList) — mobile drawer first */
+.ink-nav {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 60;
+  width: min(86vw, 360px);
+  padding: 24px;
+  overflow-y: auto;
+  background: var(--ink-bg);
+  border-inline-end: 1px solid var(--ink-border);
+  box-shadow: var(--ink-shadow);
+  transform: translateX(-105%);
+  visibility: hidden;
+  transition: transform .3s var(--ink-ease), visibility 0s linear .3s;
+}
+.ink-nav-open .ink-nav {
+  transform: none;
+  visibility: visible;
+  transition: transform .3s var(--ink-ease), visibility 0s;
+}
+.ink-nav__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.ink-nav__label { color: var(--ink-muted); font-size: .75rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.ink-nav ul { list-style: none; }
+.ink-nav li a, .ink-nav li span {
+  display: block;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--ink-border);
+  font-family: var(--ink-serif);
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+.ink-nav li.is-current > a, .ink-nav li.is-current > span { color: var(--ink-accent); }
+.ink-nav .ink-search-form { margin-top: 24px; }
+
+.ink-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: rgba(0, 0, 0, .4);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .3s, visibility 0s linear .3s;
+}
+.ink-nav-open .ink-backdrop { opacity: 1; visibility: visible; transition: opacity .3s, visibility 0s; }
+.ink-nav-open { overflow: hidden; }
+
+/* Without JavaScript the menu is a simple list under the header. */
+.no-js .ink-nav {
+  position: static;
+  width: auto;
+  padding: 0 var(--ink-gutter) 12px;
+  transform: none;
+  visibility: visible;
+  box-shadow: none;
+  border: 0;
+}
+.no-js .ink-nav__head, .no-js .ink-nav .ink-search-form { display: none; }
+.no-js .ink-nav ul { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.no-js .ink-nav li a, .no-js .ink-nav li span { border: 0; padding: 6px 0; font-family: var(--ink-sans); font-size: .9375rem; }
+
+/* Search panel */
+.ink-search-panel {
+  border-top: 1px solid var(--ink-border);
+  background: var(--ink-bg);
+  padding-block: calc(var(--ink-u) * 3);
+}
+.ink-search-panel[hidden] { display: none; }
+
+.ink-search-form { display: flex; align-items: stretch; gap: 8px; width: 100%; }
+.ink-search-form__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 48px;
+  padding: 10px 16px;
+  border: 1px solid var(--ink-border);
+  border-radius: var(--ink-radius);
+  background: var(--ink-surface);
+  color: var(--ink-text);
+  font-size: 1rem;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.ink-search-form__input::placeholder { color: var(--ink-muted); opacity: 1; }
+.ink-search-form__input:focus { outline: 2px solid var(--ink-accent); outline-offset: 0; border-color: transparent; }
+.ink-search-form .ink-btn { min-height: 48px; }
+.ink-search-panel .ink-search-form__input {
+  border: 0;
+  border-bottom: 2px solid var(--ink-text);
+  border-radius: 0;
+  background: transparent;
+  padding-inline: 0;
+  font-family: var(--ink-serif);
+  font-size: clamp(1.25rem, 1rem + 1.2vw, 1.75rem);
+}
+.ink-search-panel .ink-search-form__input:focus { outline: 0; border-bottom-color: var(--ink-accent); }
+
+/* Reading progress */
+.ink-progress {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 70;
+  height: 3px;
+  background: var(--ink-accent);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+[dir='rtl'] .ink-progress { transform-origin: 100% 50%; }
+
+@media (min-width: 900px) {
+  .ink-menu-toggle, .ink-nav__head { display: none; }
+  .ink-header__bar { gap: 32px; }
+  .ink-header__brand { flex: 0 1 auto; }
+  .ink-home .ink-brand__tagline { display: block; }
+  .ink-nav, .no-js .ink-nav {
+    position: static;
+    flex: 1 1 auto;
+    width: auto;
+    padding: 0;
+    overflow: visible;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    transform: none;
+    visibility: visible;
+    transition: none;
+    min-width: 0;
+  }
+  .ink-nav .ink-search-form, .ink-backdrop { display: none; }
+  .ink-nav ul, .no-js .ink-nav ul {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .ink-nav ul::-webkit-scrollbar { display: none; }
+  .ink-nav li a, .ink-nav li span, .no-js .ink-nav li a {
+    position: relative;
+    padding: 8px 10px;
+    border: 0;
+    font-family: var(--ink-sans);
+    font-size: .875rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .ink-nav li a::after {
+    content: "";
+    position: absolute;
+    left: 10px; right: 10px; bottom: 2px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transition: transform .25s var(--ink-ease);
+  }
+  .ink-nav li a:hover::after, .ink-nav li.is-current > a::after { transform: scaleX(1); }
+  .ink-nav-open { overflow: auto; }
+}
+
+/* -----------------------------------------------------------------------------
+   5. Page layout
+----------------------------------------------------------------------------- */
+.ink-main { display: block; padding-block: calc(var(--ink-u) * 5) var(--ink-section); }
+.ink-home .ink-main { padding-top: 0; }
+.ink-main:focus { outline: 0; }
+
+.ink-layout { display: grid; gap: var(--ink-section); }
+.ink-layout > * { min-width: 0; }
+
+@media (min-width: 1100px) {
+  .ink-layout--sidebar { grid-template-columns: minmax(0, 1fr) var(--ink-sidebar); gap: calc(var(--ink-u) * 7); }
+}
+
+.ink-item .ink-layout--sidebar { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1100px) {
+  .ink-post-sidebar.ink-item .ink-layout--sidebar { grid-template-columns: minmax(0, 1fr) var(--ink-sidebar); }
+}
+.ink-item:not(.ink-post-sidebar) .ink-sidebar, .ink-error .ink-sidebar { display: none; }
+.ink-error .ink-layout--sidebar { grid-template-columns: minmax(0, 1fr); }
+
+/* -----------------------------------------------------------------------------
+   6. Hero (Featured Post)
+----------------------------------------------------------------------------- */
+.ink-hero-wrap { padding-top: calc(var(--ink-u) * 5); }
+.ink-home .ink-hero-wrap + .ink-container { padding-top: calc(var(--ink-u) * 5); }
+.ink-hero-wrap .section:empty { display: none; }
+
+.ink-hero {
+  display: grid;
+  gap: calc(var(--ink-u) * 3);
+  padding-bottom: calc(var(--ink-u) * 5);
+  border-bottom: 1px solid var(--ink-border);
+}
+.ink-hero__media {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--ink-radius);
+  background: var(--ink-surface);
+  aspect-ratio: 16 / 10;
+}
+.ink-hero__media img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ink-ease); }
+.ink-hero:hover .ink-hero__media img { transform: scale(1.02); }
+.ink-hero__body { display: flex; flex-direction: column; justify-content: center; gap: calc(var(--ink-u) * 2); }
+.ink-hero__title { font-size: clamp(2rem, 1.35rem + 2.6vw, 3.375rem); font-weight: 600; line-height: 1.06; letter-spacing: -.02em; }
+.ink-hero__title a { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .4s var(--ink-ease), color .2s; }
+.ink-hero__title a:hover { color: var(--ink-text); background-size: 100% 1px; }
+.ink-hero__excerpt { color: var(--ink-muted); font-size: clamp(1.0625rem, 1rem + .3vw, 1.25rem); line-height: 1.55; max-width: 60ch; }
+.ink-hero--text { text-align: center; padding-block: calc(var(--ink-u) * 4) calc(var(--ink-u) * 7); }
+.ink-hero--text .ink-hero__body { align-items: center; }
+.ink-hero--text .ink-meta { justify-content: center; }
+
+@media (min-width: 900px) {
+  .ink-hero:not(.ink-hero--text) { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: calc(var(--ink-u) * 6); align-items: center; }
+}
+
+/* -----------------------------------------------------------------------------
+   7. Article cards
+----------------------------------------------------------------------------- */
+.ink-grid { display: grid; gap: calc(var(--ink-u) * 6) var(--ink-gap); }
+@media (min-width: 640px) { .ink-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ink-grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--ink-u) * 4) calc(var(--ink-u) * 2.5); }
+@media (min-width: 640px) { .ink-grid--4 { gap: calc(var(--ink-u) * 4) var(--ink-gap); } }
+@media (min-width: 900px) { .ink-grid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } .ink-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+.ink-card { position: relative; display: flex; flex-direction: column; gap: calc(var(--ink-u) * 1.5); min-width: 0; }
+.ink-card__media {
+  display: block;
+  overflow: hidden;
+  margin-bottom: calc(var(--ink-u) * .5);
+  border-radius: var(--ink-radius);
+  background: var(--ink-surface);
+  aspect-ratio: var(--ink-ratio);
+}
+.ink-card__media img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ink-ease), opacity .3s; }
+.ink-card:hover .ink-card__media img { transform: scale(1.03); }
+.ink-card__media.is-broken, .ink-hero__media.is-broken, .ink-popular__thumb.is-broken { display: none; }
+.ink-card__title { font-size: clamp(1.25rem, 1.15rem + .4vw, 1.5rem); line-height: 1.2; }
+.ink-card__title a { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .4s var(--ink-ease); }
+.ink-card__title a:hover { color: var(--ink-text); background-size: 100% 1px; }
+.ink-card__excerpt {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  color: var(--ink-muted);
+  font-size: .9375rem;
+  line-height: 1.55;
+}
+.ink-card--text { padding-top: calc(var(--ink-u) * 2); border-top: 1px solid var(--ink-border); }
+.ink-card--text .ink-card__title { font-size: clamp(1.375rem, 1.2rem + .6vw, 1.75rem); }
+.ink-card--text .ink-card__excerpt { -webkit-line-clamp: 5; }
+
+.ink-card--small { gap: var(--ink-u); }
+.ink-card--small .ink-card__title { font-size: 1.125rem; }
+.ink-card--small .ink-card__excerpt { display: none; }
+
+/* List layout option */
+@media (min-width: 640px) {
+  .ink-list-style .ink-posts .ink-grid { grid-template-columns: minmax(0, 1fr); gap: calc(var(--ink-u) * 5); }
+  .ink-list-style .ink-posts .ink-card {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    column-gap: calc(var(--ink-u) * 4);
+    align-content: start;
+    padding-bottom: calc(var(--ink-u) * 5);
+    border-bottom: 1px solid var(--ink-border);
+  }
+  .ink-list-style .ink-posts .ink-card__media { grid-row: 1 / span 4; margin: 0; }
+  .ink-list-style .ink-posts .ink-card--text { display: flex; border-top: 0; padding-top: 0; }
+}
+
+/* Loading placeholders for label sections and related posts */
+.ink-skeleton .ink-card__media, .ink-skeleton__line {
+  background: linear-gradient(90deg, var(--ink-surface) 0%, var(--ink-border) 50%, var(--ink-surface) 100%);
+  background-size: 200% 100%;
+  animation: ink-shimmer 1.4s linear infinite;
+}
+.ink-skeleton__line { height: 14px; border-radius: 4px; }
+.ink-skeleton__line--title { height: 22px; width: 85%; }
+.ink-skeleton__line--short { width: 50%; }
+@keyframes ink-shimmer { to { background-position: -200% 0; } }
+
+/* -----------------------------------------------------------------------------
+   8. Lists: headings, empty states, pagination
+----------------------------------------------------------------------------- */
+.ink-latest-title { margin-top: 0; }
+
+.ink-page-header {
+  margin-bottom: calc(var(--ink-u) * 6);
+  padding-bottom: calc(var(--ink-u) * 4);
+  border-bottom: 1px solid var(--ink-border);
+}
+.ink-page-header__title { margin-top: var(--ink-u); font-size: clamp(2rem, 1.5rem + 2vw, 3rem); letter-spacing: -.02em; }
+.ink-page-header__desc { margin-top: calc(var(--ink-u) * 1.5); color: var(--ink-muted); }
+.ink-page-header .ink-search-form { margin-top: calc(var(--ink-u) * 3); max-width: 560px; }
+
+.ink-empty {
+  padding: calc(var(--ink-u) * 8) calc(var(--ink-u) * 3);
+  border: 1px dashed var(--ink-border);
+  border-radius: var(--ink-radius);
+  text-align: center;
+}
+.ink-empty__title { font-size: 1.5rem; }
+.ink-empty p { margin-top: var(--ink-u); color: var(--ink-muted); }
+.ink-empty .ink-btn { margin-top: calc(var(--ink-u) * 3); }
+
+.ink-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: calc(var(--ink-u) * 7);
+  padding-top: calc(var(--ink-u) * 3);
+  border-top: 1px solid var(--ink-border);
+}
+.ink-pager__home { color: var(--ink-muted); font-size: .875rem; font-weight: 600; }
+.ink-pager__older { margin-inline-start: auto; }
+[dir='rtl'] .ink-pager .ink-icon { transform: scaleX(-1); }
+
+/* -----------------------------------------------------------------------------
+   9. Article
+----------------------------------------------------------------------------- */
+.ink-article { min-width: 0; }
+.ink-article__header, .ink-article__footer, .ink-prose, .ink-comments, .ink-post-nav, .ink-author {
+  max-width: var(--ink-measure);
+  margin-inline: auto;
+}
+.ink-post-sidebar .ink-article__header, .ink-post-sidebar .ink-article__footer, .ink-post-sidebar .ink-prose,
+.ink-post-sidebar .ink-comments, .ink-post-sidebar .ink-post-nav, .ink-post-sidebar .ink-author { margin-inline: 0; }
+
+.ink-breadcrumb { margin-bottom: calc(var(--ink-u) * 3); color: var(--ink-muted); font-size: .8125rem; }
+.ink-breadcrumb ol { display: flex; flex-wrap: wrap; gap: 4px; list-style: none; }
+.ink-breadcrumb li + li::before { content: "/"; margin-inline-end: 4px; color: var(--ink-border); }
+.ink-breadcrumb a:hover { color: var(--ink-accent); }
+
+.ink-article__header { margin-bottom: calc(var(--ink-u) * 5); }
+.ink-article__kickers { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-bottom: calc(var(--ink-u) * 2); }
+.ink-article__title { font-size: clamp(2.125rem, 1.4rem + 3vw, 3.5rem); font-weight: 600; line-height: 1.07; letter-spacing: -.022em; }
+.ink-article__deck { margin-top: calc(var(--ink-u) * 2.5); color: var(--ink-muted); font-family: var(--ink-serif); font-size: clamp(1.1875rem, 1.05rem + .5vw, 1.4375rem); font-weight: 400; line-height: 1.45; }
+
+.ink-byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: calc(var(--ink-u) * 4);
+  padding-block: calc(var(--ink-u) * 2);
+  border-block: 1px solid var(--ink-border);
+}
+.ink-byline__who { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.ink-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 44px; height: 44px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--ink-surface);
+  color: var(--ink-muted);
+  font-family: var(--ink-serif);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.ink-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ink-avatar--lg { width: 80px; height: 80px; font-size: 1.75rem; }
+
+/* Share */
+.ink-share { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.ink-share__label { margin-inline-end: 6px; color: var(--ink-muted); font-size: .75rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.ink-share .ink-icon-btn { width: 36px; height: 36px; border: 1px solid var(--ink-border); }
+.ink-share .ink-icon { width: 16px; height: 16px; }
+.ink-share [hidden] { display: none; }
+.ink-share .is-done { border-color: var(--ink-accent); color: var(--ink-accent); }
+
+/* Article typography */
+.ink-prose {
+  font-family: var(--ink-post-family);
+  font-size: clamp(1.0625rem, .95rem + .4vw, var(--ink-post-size));
+  line-height: 1.75;
+}
+.ink-prose > * + * { margin-top: 1.25em; }
+.ink-prose p, .ink-prose ul, .ink-prose ol, .ink-prose blockquote, .ink-prose pre, .ink-prose table, .ink-prose figure, .ink-prose hr { margin-block: 0 1.25em; }
+.ink-prose > :last-child { margin-bottom: 0; }
+.ink-prose h2, .ink-prose h3, .ink-prose h4, .ink-prose h5, .ink-prose h6 { margin: 1.8em 0 .6em; scroll-margin-top: calc(var(--ink-header-h) + 16px); }
+.ink-prose h2 { font-size: 1.75em; }
+.ink-prose h3 { font-size: 1.375em; }
+.ink-prose h4 { font-size: 1.125em; }
+.ink-prose h5, .ink-prose h6 { font-family: var(--ink-sans); font-size: .875em; letter-spacing: .08em; text-transform: uppercase; }
+.ink-prose a { color: var(--ink-accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
+.ink-prose a:hover { color: var(--ink-text); }
+.ink-prose a:has(> img) { text-decoration: none; }
+.ink-prose strong, .ink-prose b { font-weight: 650; }
+.ink-prose ul, .ink-prose ol { padding-inline-start: 1.4em; }
+.ink-prose li + li { margin-top: .4em; }
+.ink-prose li::marker { color: var(--ink-muted); }
+.ink-prose blockquote {
+  margin-inline: 0;
+  padding: .2em 0 .2em 1.2em;
+  border-inline-start: 3px solid var(--ink-accent);
+  font-family: var(--ink-serif);
+  font-size: 1.2em;
+  font-style: italic;
+  line-height: 1.5;
+}
+.ink-prose hr { height: auto; margin-block: 2.5em; border: 0; text-align: center; }
+.ink-prose hr::before { content: "\00B7\2002\00B7\2002\00B7"; color: var(--ink-muted); font-size: 1.5em; letter-spacing: .4em; }
+.ink-prose img { display: inline-block; max-width: 100%; height: auto; border-radius: var(--ink-radius); }
+.ink-prose .separator { text-align: center; }
+.ink-prose .separator a { display: inline-block; margin-inline: 0 !important; float: none !important; clear: none !important; }
+.ink-prose figure { margin-inline: 0; }
+.ink-prose figcaption, .ink-prose .tr-caption, .ink-prose caption { color: var(--ink-muted); font-family: var(--ink-sans); font-size: .8125rem; line-height: 1.5; text-align: center; }
+.ink-prose .tr-caption-container { width: 100%; margin-inline: auto !important; padding: 0; border-collapse: collapse; }
+.ink-prose .tr-caption-container td { padding: 0; border: 0; }
+.ink-prose .tr-caption-container .tr-caption { padding-top: 8px; }
+.ink-prose table { display: block; width: max-content; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-family: var(--ink-sans); font-size: .9rem; }
+.ink-prose th, .ink-prose td { padding: 10px 14px; border-bottom: 1px solid var(--ink-border); text-align: start; vertical-align: top; }
+.ink-prose th { font-weight: 650; border-bottom-color: var(--ink-text); }
+.ink-prose code, .ink-prose kbd, .ink-prose samp { padding: .12em .35em; border-radius: 4px; background: var(--ink-surface); font-family: var(--ink-mono); font-size: .86em; }
+.ink-prose pre {
+  overflow-x: auto;
+  padding: 1.1em 1.3em;
+  border: 1px solid var(--ink-border);
+  border-radius: var(--ink-radius);
+  background: var(--ink-surface);
+  font-family: var(--ink-mono);
+  font-size: .86em;
+  line-height: 1.6;
+  tab-size: 2;
+}
+.ink-prose pre code { padding: 0; background: none; font-size: inherit; }
+.ink-prose iframe { display: block; width: 100%; max-width: 100%; border: 0; border-radius: var(--ink-radius); }
+.ink-prose iframe[src*='youtube'], .ink-prose iframe[src*='vimeo'], .ink-prose iframe[src*='blogger.com/video'] { height: auto; aspect-ratio: 16 / 9; }
+.ink-prose mark { background: color-mix(in srgb, var(--ink-accent) 22%, transparent); color: inherit; padding: 0 .15em; }
+.ink-prose a[name='more'] { display: block; height: 0; }
+
+.ink-dropcap .ink-post .ink-prose > p:first-of-type::first-letter,
+.ink-dropcap .ink-post .ink-prose > div:first-child:not(.separator)::first-letter {
+  float: left;
+  margin: .08em .1em 0 0;
+  color: var(--ink-accent);
+  font-family: var(--ink-serif);
+  font-size: 3.6em;
+  font-weight: 600;
+  line-height: .82;
+}
+
+/* Article footer: labels, author, navigation */
+.ink-article__footer { margin-top: calc(var(--ink-u) * 6); }
+.ink-article__tags { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; }
+.ink-article__share-text { color: var(--ink-muted); font-family: var(--ink-serif); font-size: 1.125rem; font-style: italic; }
+.ink-article__share { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-top: calc(var(--ink-u) * 4); padding-top: calc(var(--ink-u) * 3); border-top: 1px solid var(--ink-border); }
+
+.ink-author {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: calc(var(--ink-u) * 3);
+  margin-top: calc(var(--ink-u) * 6);
+  padding: calc(var(--ink-u) * 4);
+  border-radius: var(--ink-radius);
+  background: var(--ink-surface);
+}
+@media (max-width: 639px) { .ink-author { grid-template-columns: minmax(0, 1fr); padding: calc(var(--ink-u) * 3); } }
+.ink-author__eyebrow { color: var(--ink-muted); font-size: .75rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.ink-author__name, .ink-profile__name { font-family: var(--ink-serif); font-weight: 600; line-height: 1.2; letter-spacing: -.01em; }
+.ink-author__name { margin-top: 4px; font-size: 1.375rem; }
+.ink-author__bio { margin-top: var(--ink-u); color: var(--ink-muted); font-size: .9375rem; }
+.ink-author__link { display: inline-flex; margin-top: calc(var(--ink-u) * 1.5); color: var(--ink-accent); font-size: .875rem; font-weight: 600; }
+.ink-author__link:hover { color: var(--ink-text); }
+
+.ink-post-nav { display: grid; gap: 16px; margin-top: calc(var(--ink-u) * 6); }
+@media (min-width: 640px) { .ink-post-nav { grid-template-columns: 1fr 1fr; } }
+.ink-post-nav a {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: calc(var(--ink-u) * 2.5);
+  border: 1px solid var(--ink-border);
+  border-radius: var(--ink-radius);
+  transition: border-color .2s;
+}
+.ink-post-nav a:hover { border-color: var(--ink-text); color: var(--ink-text); }
+.ink-post-nav__dir { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-muted); font-size: .75rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.ink-post-nav__dir .ink-icon { width: 14px; height: 14px; }
+.ink-post-nav__title { font-family: var(--ink-serif); font-size: 1.125rem; font-weight: 600; line-height: 1.3; }
+.ink-post-nav__older { text-align: end; align-items: flex-end; }
+@media (min-width: 640px) { .ink-post-nav__older:only-child { grid-column: 2; } }
+
+/* Related posts */
+.ink-related { max-width: calc(var(--ink-measure) + 280px); margin: var(--ink-section) auto 0; padding-top: calc(var(--ink-u) * 2); }
+.ink-post-sidebar .ink-related { max-width: none; }
+.ink-related[hidden] { display: none; }
+
+/* -----------------------------------------------------------------------------
+   10. Comments (Blogger's native comment system)
+----------------------------------------------------------------------------- */
+.ink-comments { margin-top: var(--ink-section); }
+.ink-comments .comments { font-size: .9375rem; }
+.ink-comments .comments > h3.title, .ink-comments h3.title, .ink-comments h4#comment-post-message {
+  margin: 0 0 calc(var(--ink-u) * 3);
+  padding-top: calc(var(--ink-u) * 1.5);
+  border-top: 2px solid var(--ink-text);
+  font-family: var(--ink-sans);
+  font-size: .8125rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.ink-comments h4#comment-post-message { border: 0; padding: 0; margin-top: calc(var(--ink-u) * 3); }
+.ink-comments .comment-thread ol, .ink-comments .comment-replies ol, .ink-comments #comments-block { list-style: none; margin: 0; padding: 0; }
+.ink-comments .comment-thread li.comment, .ink-comments #comments-block .comment {
+  position: relative;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 0 14px;
+  padding-block: calc(var(--ink-u) * 2.5);
+  border-bottom: 1px solid var(--ink-border);
+}
+.ink-comments .avatar-image-container { grid-row: 1 / span 3; width: 40px; height: 40px; overflow: hidden; border-radius: 50%; background: var(--ink-surface); }
+.ink-comments .avatar-image-container img { width: 40px; height: 40px; object-fit: cover; }
+.ink-comments .comment-block { min-width: 0; }
+.ink-comments .comment-header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.ink-comments .comment-header .user, .ink-comments .comment-author { font-weight: 650; }
+.ink-comments .comment-header .user a { color: var(--ink-text); }
+.ink-comments .comment-header .icon.user.blog-author::after { content: "Author"; margin-inline-start: 6px; padding: 1px 6px; border-radius: 999px; background: var(--ink-accent); color: var(--ink-on-accent); font-size: .6875rem; font-weight: 700; }
+.ink-comments .datetime, .ink-comments .comment-timestamp { color: var(--ink-muted); font-size: .8125rem; }
+.ink-comments .datetime a, .ink-comments .comment-timestamp a { color: inherit; }
+.ink-comments .comment-content, .ink-comments .comment-body { margin-top: 6px; line-height: 1.65; }
+.ink-comments .comment-actions, .ink-comments .comment-footer { display: flex; gap: 14px; margin-top: 8px; font-size: .8125rem; font-weight: 600; }
+.ink-comments .comment-actions a, .ink-comments .thread-toggle, .ink-comments .continue a, .ink-comments .comment-footer a { color: var(--ink-accent); cursor: pointer; }
+.ink-comments .comment-actions a:hover, .ink-comments .continue a:hover { text-decoration: underline; }
+.ink-comments .comment-replies { grid-column: 2; margin-top: 8px; padding-inline-start: 16px; border-inline-start: 2px solid var(--ink-border); }
+.ink-comments .comment-replies li.comment { border-bottom: 0; padding-bottom: 0; }
+.ink-comments .thread-toggle { display: inline-block; font-size: .8125rem; font-weight: 600; }
+.ink-comments .thread-arrow, .ink-comments .comment-thread .thread-count { display: none; }
+.ink-comments .thread-expanded .thread-count, .ink-comments .thread-collapsed .thread-count { display: inline; }
+.ink-comments .thread-collapsed .thread-chrome { display: none; }
+.ink-comments .continue { margin-top: 8px; font-size: .8125rem; }
+.ink-comments .comment-replybox-single, .ink-comments .comment-replybox-thread { margin-top: 12px; }
+.ink-comments .loadmore, .ink-comments .loadmore.loaded { display: none; }
+.ink-comments .comment-form { margin-top: calc(var(--ink-u) * 3); }
+.ink-comments iframe#comment-editor { width: 100%; min-height: 90px; border: 0; border-radius: var(--ink-radius); background: var(--ink-surface); color-scheme: light; }
+.ink-comments .comment-footer { display: block; margin-top: calc(var(--ink-u) * 3); }
+.ink-comments .comment-delete img, .ink-comments .comment-delete { display: none; }
+.ink-comments .deleted { color: var(--ink-muted); font-style: italic; }
+.ink-comments .paging-control-container { margin-top: 16px; font-size: .875rem; }
+.ink-comments .paging-control-container a { margin-inline-end: 12px; color: var(--ink-accent); }
+.ink-comments #comment-popup { display: none; }
+
+/* -----------------------------------------------------------------------------
+   11. Sidebar widgets
+----------------------------------------------------------------------------- */
+.ink-sidebar .section { display: grid; gap: calc(var(--ink-u) * 6); }
+.ink-sidebar { align-self: start; }
+@media (min-width: 1100px) { .ink-sticky .ink-sidebar { position: sticky; top: calc(var(--ink-header-h) + 24px); } }
+
+.ink-widget-title, .ink-sidebar .widget > h2, .ink-sidebar .widget > h3.title, .ink-footer .widget > h2 {
+  margin: 0 0 calc(var(--ink-u) * 2.5);
+  padding-top: calc(var(--ink-u) * 1.5);
+  border-top: 2px solid var(--ink-text);
+  font-family: var(--ink-sans);
+  font-size: .8125rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.ink-sidebar .widget ul { list-style: none; }
+.ink-sidebar .widget li { padding-block: 8px; border-bottom: 1px solid var(--ink-border); }
+.ink-sidebar .widget a:hover { color: var(--ink-accent); }
+.ink-sidebar .widget-content { font-size: .9375rem; }
+
+/* Popular posts */
+.ink-popular { list-style: none; counter-reset: ink-popular; }
+.ink-popular li.ink-popular__item {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  gap: 0 8px;
+  padding-block: 16px;
+  border-bottom: 1px solid var(--ink-border);
+  counter-increment: ink-popular;
+}
+.ink-popular li.ink-popular__item:first-child { padding-top: 0; }
+.ink-popular__item::before {
+  content: counter(ink-popular);
+  color: var(--ink-accent);
+  font-family: var(--ink-serif);
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1;
+}
+.ink-popular__thumb { order: -1; display: block; grid-column: 1 / -1; margin-bottom: 12px; overflow: hidden; border-radius: var(--ink-radius); aspect-ratio: var(--ink-ratio); background: var(--ink-surface); }
+.ink-popular__thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ink-popular__title { font-size: 1.0625rem; line-height: 1.3; }
+.ink-popular__snippet { margin-top: 4px; color: var(--ink-muted); font-size: .875rem; line-height: 1.5; }
+.ink-popular .ink-meta { margin-top: 6px; }
+
+/* Labels */
+.ink-tags { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; }
+.ink-sidebar .widget .ink-tags li { padding: 0; border: 0; }
+
+/* Profile */
+.ink-profile { display: grid; gap: 12px; justify-items: start; }
+.ink-profile__head { display: flex; align-items: center; gap: 14px; }
+.ink-profile__name { font-size: 1.25rem; }
+.ink-profile__location { color: var(--ink-muted); font-size: .8125rem; }
+.ink-profile__bio { color: var(--ink-muted); font-size: .9375rem; }
+.ink-profile__link { color: var(--ink-accent); font-size: .875rem; font-weight: 600; }
+.Profile .team ul, .Profile .team li { list-style: none; padding: 0; margin: 0; border: 0; }
+.Profile .team-member a { display: flex; align-items: center; gap: 10px; padding-block: 6px; }
+.Profile .profile-img, .Profile .default-avatar-wrapper { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; background: var(--ink-surface); }
+
+/* Blog archive (Blogger's markup) */
+.BlogArchive select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--ink-border);
+  border-radius: var(--ink-radius);
+  background: var(--ink-surface);
+  color: var(--ink-text);
+}
+.BlogArchive ul.hierarchy { padding-inline-start: 12px; }
+.BlogArchive .hierarchy li { border: 0; padding-block: 4px; }
+.BlogArchive .post-count { color: var(--ink-muted); font-size: .8125rem; }
+.BlogArchive .zippy { display: inline-block; width: 1em; color: var(--ink-muted); }
+.BlogArchive details summary { cursor: pointer; }
+
+/* Generic HTML/Text gadgets */
+.ink-sidebar .HTML .widget-content, .ink-sidebar .Text .widget-content { color: var(--ink-muted); }
+
+/* -----------------------------------------------------------------------------
+   12. Homepage label sections
+----------------------------------------------------------------------------- */
+.ink-topics-wrap { padding-top: var(--ink-section); }
+.ink-topics-wrap .section { display: grid; gap: var(--ink-section); }
+.ink-topics-wrap .widget:empty { display: none; }
+.ink-topics { display: grid; gap: var(--ink-section); }
+.ink-topic[hidden] { display: none; }
+.ink-topic__error { grid-column: 1 / -1; color: var(--ink-muted); font-size: .9375rem; }
+.ink-topic__error a { color: var(--ink-accent); text-decoration: underline; }
+.no-js .ink-skeleton { display: none; }
+
+/* -----------------------------------------------------------------------------
+   13. Footer
+----------------------------------------------------------------------------- */
+.ink-footer {
+  margin-top: auto;
+  padding-block: calc(var(--ink-u) * 8) calc(var(--ink-u) * 4);
+  background: var(--ink-surface);
+  border-top: 1px solid var(--ink-border);
+  font-size: .9375rem;
+}
+.ink-footer__grid { display: grid; gap: calc(var(--ink-u) * 5); }
+@media (min-width: 900px) { .ink-footer__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: calc(var(--ink-u) * 8); } }
+.ink-footer__brand { font-family: var(--ink-serif); font-size: 1.75rem; font-weight: 700; letter-spacing: -.02em; }
+.ink-footer__about { margin-top: calc(var(--ink-u) * 1.5); color: var(--ink-muted); max-width: 46ch; }
+.ink-footer__about .widget-content { color: var(--ink-muted); }
+.ink-footer__about .widget > h2 { display: none; }
+.ink-footer__cols .section { display: grid; gap: calc(var(--ink-u) * 5); }
+@media (min-width: 640px) { .ink-footer__cols .section { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); } }
+.ink-footer .widget > h2 { border-top-width: 1px; }
+.ink-footer ul { list-style: none; }
+.ink-footer li + li { margin-top: 10px; }
+.ink-footer a:hover { color: var(--ink-accent); }
+.ink-links a { display: inline-flex; align-items: center; gap: 10px; }
+.ink-links .ink-icon { width: 18px; height: 18px; }
+.ink-footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-top: calc(var(--ink-u) * 6);
+  padding-top: calc(var(--ink-u) * 3);
+  border-top: 1px solid var(--ink-border);
+  color: var(--ink-muted);
+  font-size: .8125rem;
+}
+.ink-footer__bottom .section { display: contents; }
+.ink-footer__bottom .Attribution .widget-content { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.ink-footer__bottom .Attribution svg, .ink-footer__bottom .Attribution img { display: none; }
+.ink-footer__bottom a { text-decoration: underline; text-underline-offset: 2px; }
+.ink-footer__credit { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+
+/* -----------------------------------------------------------------------------
+   14. Error page
+----------------------------------------------------------------------------- */
+.ink-error-page { max-width: 640px; margin: 0 auto; padding-block: calc(var(--ink-u) * 8); text-align: center; }
+.ink-error-page__code { color: var(--ink-accent); font-family: var(--ink-serif); font-size: clamp(5rem, 3rem + 10vw, 9rem); font-weight: 600; line-height: 1; letter-spacing: -.04em; }
+.ink-error-page__title { margin-top: calc(var(--ink-u) * 2); font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem); }
+.ink-error-page__text { margin-top: calc(var(--ink-u) * 2); color: var(--ink-muted); }
+.ink-error-page .ink-search-form { margin-top: calc(var(--ink-u) * 4); }
+.ink-error-page__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: calc(var(--ink-u) * 3); }
+
+/* -----------------------------------------------------------------------------
+   15. Page shell, motion and print
+----------------------------------------------------------------------------- */
+.ink-shell { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  .ink-header, .ink-footer, .ink-sidebar, .ink-share, .ink-article__share, .ink-related, .ink-comments, .ink-post-nav, .ink-progress, .ink-skip { display: none !important; }
+  body { background: #fff; color: #000; }
+  .ink-prose a::after { content: " (" attr(href) ")"; font-size: .8em; }
+}
+]]></b:skin>
+
+  <b:template-skin><![CDATA[
+body#layout { min-width: 0; padding: 0; font-family: Arial, sans-serif; }
+body#layout::before { content: "INKORA 1.0.0"; display: block; padding: 8px 12px; background: #1c1c1c; color: #fff; font-weight: bold; }
+body#layout .ink-container { max-width: none; padding: 0 8px; }
+body#layout .ink-header { position: static; border: 0; }
+body#layout .ink-header__bar { display: block; min-height: 0; }
+body#layout .ink-nav { position: static; width: auto; padding: 0; transform: none; visibility: visible; box-shadow: none; border: 0; background: none; }
+body#layout .ink-nav__head, body#layout .ink-header__actions, body#layout .ink-menu-toggle, body#layout .ink-search-panel,
+body#layout .ink-progress, body#layout .ink-skip, body#layout .ink-backdrop, body#layout .ink-nav .ink-search-form,
+body#layout .ink-footer__brand, body#layout .ink-footer__bottom > p, body#layout .ink-section-title { display: none; }
+body#layout .ink-main { padding: 0; }
+body#layout .ink-layout { display: flex; gap: 12px; }
+body#layout .ink-primary { flex: 1 1 60%; }
+body#layout .ink-sidebar { flex: 0 0 36%; position: static; display: block !important; }
+body#layout .ink-footer { padding: 0; background: none; border: 0; }
+body#layout .ink-footer__grid { display: flex; gap: 12px; }
+body#layout .ink-footer__grid > * { flex: 1 1 50%; }
+body#layout .ink-footer__bottom { display: block; margin: 0; padding: 0; border: 0; }
+body#layout .section { display: block; }
+]]></b:template-skin>
+
+  <b:defaultmarkups>
+    <b:defaultmarkup type='Common'>
+
+      <!-- Icons: interface icons by INKORA; brand icons from Simple Icons (CC0 1.0) -->
+      <b:includable id='ink-icon' var='icon'>
+        <svg aria-hidden='true' expr:class='"ink-icon ink-icon--" + data:icon.name' focusable='false' viewBox='0 0 24 24'>
+          <b:switch var='data:icon.name'>
+          <b:case value='search'/><g fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.75'><circle cx='11' cy='11' r='7'/><path d='m20 20-3.6-3.6'/></g>
+          <b:case value='menu'/><g fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.75'><path d='M4 7h16M4 12h16M4 17h16'/></g>
+          <b:case value='close'/><g fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.75'><path d='M6 6l12 12M18 6 6 18'/></g>
+          <b:case value='sun'/><g fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.75'><circle cx='12' cy='12' r='4'/><path d='M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4'/></g>
+          <b:case value='moon'/><g fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.75'><path d='M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z'/></g>
+          <b:case value='arrow-left'/><g fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.75'><path d='M19 12H5M11 18l-6-6 6-6'/></g>
+          <b:case value='arrow-right'/><g fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.75'><path d='M5 12h14M13 6l6 6-6 6'/></g>
+          <b:case value='link'/><g fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.75'><path d='M10 13.5a4.5 4.5 0 0 0 6.4.4l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.6 1.6'/><path d='M14 10.5a4.5 4.5 0 0 0-6.4-.4l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.6-1.6'/></g>
+          <b:case value='mail'/><g fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.75'><rect height='14' rx='2' width='18' x='3' y='5'/><path d='m3.5 7 8.5 6 8.5-6'/></g>
+          <b:case value='share'/><g fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.75'><circle cx='18' cy='5' r='2.5'/><circle cx='6' cy='12' r='2.5'/><circle cx='18' cy='19' r='2.5'/><path d='m8.2 13.3 7.6 4.4M15.8 6.3l-7.6 4.4'/></g>
+          <b:case value='user'/><g fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.75'><circle cx='12' cy='8' r='4'/><path d='M4 21a8 8 0 0 1 16 0'/></g>
+          <b:case value='facebook'/><path d='M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z' fill='currentColor'/>
+          <b:case value='x'/><path d='M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z' fill='currentColor'/>
+          <b:case value='instagram'/><path d='M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077' fill='currentColor'/>
+          <b:case value='linkedin'/><path d='M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z' fill='currentColor'/>
+          <b:case value='youtube'/><path d='M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z' fill='currentColor'/>
+          <b:case value='github'/><path d='M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12' fill='currentColor'/>
+          <b:case value='tiktok'/><path d='M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z' fill='currentColor'/>
+          <b:case value='pinterest'/><path d='M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.162-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781c0-1.663.967-2.911 2.168-2.911 1.024 0 1.518.769 1.518 1.688 0 1.029-.653 2.567-.992 3.992-.285 1.193.6 2.165 1.775 2.165 2.128 0 3.768-2.245 3.768-5.487 0-2.861-2.063-4.869-5.008-4.869-3.41 0-5.409 2.562-5.409 5.199 0 1.033.394 2.143.889 2.741.099.12.112.225.085.345-.09.375-.293 1.199-.334 1.363-.053.225-.172.271-.401.165-1.495-.69-2.433-2.878-2.433-4.646 0-3.776 2.748-7.252 7.92-7.252 4.158 0 7.392 2.967 7.392 6.923 0 4.135-2.607 7.462-6.233 7.462-1.214 0-2.354-.629-2.758-1.379l-.749 2.848c-.269 1.045-1.004 2.352-1.498 3.146 1.123.345 2.306.535 3.55.535 6.607 0 11.985-5.365 11.985-11.987C23.97 5.39 18.592.026 11.985.026L12.017 0z' fill='currentColor'/>
+          <b:case value='threads'/><path d='M18.263 11.097c-.03-3.486-1.92-5.586-5.111-5.586-2.13 0-3.922.963-4.863 2.499l2.062 1.438c.535-.843 1.272-1.543 2.628-1.543 1.528 0 2.318.85 2.544 2.431a15 15 0 0 0-2.236-.173c-4.125 0-6.068 1.867-6.068 4.336s1.943 3.99 4.804 3.99c3.139 0 5.013-2.115 5.781-4.735.798.361 1.348 1.204 1.348 2.47 0 3.387-3.907 5.232-7.22 5.232-4.885 0-8.077-3.207-8.077-8.424 0-6.392 4.223-10.487 9.9-10.487 3.808 0 5.69 1.671 6.97 3.914l2.108-1.475C21.44 2.078 18.331 0 13.663 0 6.227 0 1.168 5.277 1.168 12.934c0 7 4.953 11.066 10.856 11.066 4.878 0 9.809-2.846 9.809-7.716 0-2.545-1.46-4.231-3.569-5.187m-6.33 4.855c-1.077 0-2.026-.512-2.026-1.453 0-1.483 1.822-1.934 3.606-1.934.678 0 1.34.045 1.927.173-.422 1.927-1.671 3.215-3.508 3.214Z' fill='currentColor'/>
+          <b:case value='bluesky'/><path d='M5.202 2.857C7.954 4.922 10.913 9.11 12 11.358c1.087-2.247 4.046-6.436 6.798-8.501C20.783 1.366 24 .213 24 3.883c0 .732-.42 6.156-.667 7.037-.856 3.061-3.978 3.842-6.755 3.37 4.854.826 6.089 3.562 3.422 6.299-5.065 5.196-7.28-1.304-7.847-2.97-.104-.305-.152-.448-.153-.327 0-.121-.05.022-.153.327-.568 1.666-2.782 8.166-7.847 2.97-2.667-2.737-1.432-5.473 3.422-6.3-2.777.473-5.899-.308-6.755-3.369C.42 10.04 0 4.615 0 3.883c0-3.67 3.217-2.517 5.202-1.026' fill='currentColor'/>
+          <b:case value='mastodon'/><path d='M23.268 5.313c-.35-2.578-2.617-4.61-5.304-5.004C17.51.242 15.792 0 11.813 0h-.03c-3.98 0-4.835.242-5.288.309C3.882.692 1.496 2.518.917 5.127.64 6.412.61 7.837.661 9.143c.074 1.874.088 3.745.26 5.611.118 1.24.325 2.47.62 3.68.55 2.237 2.777 4.098 4.96 4.857 2.336.792 4.849.923 7.256.38.265-.061.527-.132.786-.213.585-.184 1.27-.39 1.774-.753a.057.057 0 0 0 .023-.043v-1.809a.052.052 0 0 0-.02-.041.053.053 0 0 0-.046-.01 20.282 20.282 0 0 1-4.709.545c-2.73 0-3.463-1.284-3.674-1.818a5.593 5.593 0 0 1-.319-1.433.053.053 0 0 1 .066-.054c1.517.363 3.072.546 4.632.546.376 0 .75 0 1.125-.01 1.57-.044 3.224-.124 4.768-.422.038-.008.077-.015.11-.024 2.435-.464 4.753-1.92 4.989-5.604.008-.145.03-1.52.03-1.67.002-.512.167-3.63-.024-5.545zm-3.748 9.195h-2.561V8.29c0-1.309-.55-1.976-1.67-1.976-1.23 0-1.846.79-1.846 2.35v3.403h-2.546V8.663c0-1.56-.617-2.35-1.848-2.35-1.112 0-1.668.668-1.67 1.977v6.218H4.822V8.102c0-1.31.337-2.35 1.011-3.12.696-.77 1.608-1.164 2.74-1.164 1.311 0 2.302.5 2.962 1.498l.638 1.06.638-1.06c.66-.999 1.65-1.498 2.96-1.498 1.13 0 2.043.395 2.74 1.164.675.77 1.012 1.81 1.012 3.12z' fill='currentColor'/>
+          <b:case value='telegram'/><path d='M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z' fill='currentColor'/>
+          <b:case value='reddit'/><path d='M12 0C5.373 0 0 5.373 0 12c0 3.314 1.343 6.314 3.515 8.485l-2.286 2.286C.775 23.225 1.097 24 1.738 24H12c6.627 0 12-5.373 12-12S18.627 0 12 0Zm4.388 3.199c1.104 0 1.999.895 1.999 1.999 0 1.105-.895 2-1.999 2-.946 0-1.739-.657-1.947-1.539v.002c-1.147.162-2.032 1.15-2.032 2.341v.007c1.776.067 3.4.567 4.686 1.363.473-.363 1.064-.58 1.707-.58 1.547 0 2.802 1.254 2.802 2.802 0 1.117-.655 2.081-1.601 2.531-.088 3.256-3.637 5.876-7.997 5.876-4.361 0-7.905-2.617-7.998-5.87-.954-.447-1.614-1.415-1.614-2.538 0-1.548 1.255-2.802 2.803-2.802.645 0 1.239.218 1.712.585 1.275-.79 2.881-1.291 4.64-1.365v-.01c0-1.663 1.263-3.034 2.88-3.207.188-.911.993-1.595 1.959-1.595Zm-8.085 8.376c-.784 0-1.459.78-1.506 1.797-.047 1.016.64 1.429 1.426 1.429.786 0 1.371-.369 1.418-1.385.047-1.017-.553-1.841-1.338-1.841Zm7.406 0c-.786 0-1.385.824-1.338 1.841.047 1.017.634 1.385 1.418 1.385.785 0 1.473-.413 1.426-1.429-.046-1.017-.721-1.797-1.506-1.797Zm-3.703 4.013c-.974 0-1.907.048-2.77.135-.147.015-.241.168-.183.305.483 1.154 1.622 1.964 2.953 1.964 1.33 0 2.47-.81 2.953-1.964.057-.137-.037-.29-.184-.305-.863-.087-1.795-.135-2.769-.135Z' fill='currentColor'/>
+          <b:case value='whatsapp'/><path d='M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z' fill='currentColor'/>
+          <b:case value='rss'/><path d='M19.199 24C19.199 13.467 10.533 4.8 0 4.8V0c13.165 0 24 10.835 24 24h-4.801zM3.291 17.415c1.814 0 3.293 1.479 3.293 3.295 0 1.813-1.485 3.29-3.301 3.29C1.47 24 0 22.526 0 20.71s1.475-3.294 3.291-3.295zM15.909 24h-4.665c0-6.169-5.075-11.245-11.244-11.245V8.09c8.727 0 15.909 7.184 15.909 15.91z' fill='currentColor'/>
+          </b:switch>
+        </svg>
+      </b:includable>
+
+      <!-- Icon for a social profile URL; renders nothing for other URLs -->
+      <b:includable id='ink-social-icon' var='s'>
+        <b:with value='data:s.url + ""' var='u'>
+          <b:if cond='data:u contains "facebook.com"'><b:include data='{ name: "facebook" }' name='ink-icon'/>
+          <b:elseif cond='data:u contains "instagram.com"'/><b:include data='{ name: "instagram" }' name='ink-icon'/>
+          <b:elseif cond='data:u contains "twitter.com" or data:u contains "//x.com" or data:u contains "www.x.com"'/><b:include data='{ name: "x" }' name='ink-icon'/>
+          <b:elseif cond='data:u contains "linkedin.com"'/><b:include data='{ name: "linkedin" }' name='ink-icon'/>
+          <b:elseif cond='data:u contains "youtube.com" or data:u contains "youtu.be"'/><b:include data='{ name: "youtube" }' name='ink-icon'/>
+          <b:elseif cond='data:u contains "github.com"'/><b:include data='{ name: "github" }' name='ink-icon'/>
+          <b:elseif cond='data:u contains "tiktok.com"'/><b:include data='{ name: "tiktok" }' name='ink-icon'/>
+          <b:elseif cond='data:u contains "pinterest."'/><b:include data='{ name: "pinterest" }' name='ink-icon'/>
+          <b:elseif cond='data:u contains "threads.net" or data:u contains "threads.com"'/><b:include data='{ name: "threads" }' name='ink-icon'/>
+          <b:elseif cond='data:u contains "bsky.app"'/><b:include data='{ name: "bluesky" }' name='ink-icon'/>
+          <b:elseif cond='data:u contains "mastodon"'/><b:include data='{ name: "mastodon" }' name='ink-icon'/>
+          <b:elseif cond='data:u contains "t.me/" or data:u contains "telegram."'/><b:include data='{ name: "telegram" }' name='ink-icon'/>
+          <b:elseif cond='data:u contains "reddit.com"'/><b:include data='{ name: "reddit" }' name='ink-icon'/>
+          <b:elseif cond='data:u contains "wa.me" or data:u contains "whatsapp.com"'/><b:include data='{ name: "whatsapp" }' name='ink-icon'/>
+          <b:elseif cond='data:u contains "mailto:"'/><b:include data='{ name: "mail" }' name='ink-icon'/>
+          <b:elseif cond='data:u contains "/feeds/" or data:u contains "rss" or data:u contains "feedburner"'/><b:include data='{ name: "rss" }' name='ink-icon'/>
+          </b:if>
+        </b:with>
+      </b:includable>
+
+      <!-- Responsive image from a Blogger image. Options: image, width, ratio, widths, sizes, eager -->
+      <b:includable id='ink-img' var='img'>
+        <b:if cond='data:img.image.isResizable'>
+          <b:with value='resizeImage(data:img.image, data:img.width, data:img.ratio)' var='src'>
+            <img alt='' decoding='async' expr:fetchpriority='data:img.eager ? "high" : "auto"' expr:height='data:src.height ?: data:img.width' expr:loading='data:img.eager ? "eager" : "lazy"' expr:sizes='data:img.sizes' expr:src='data:src' expr:srcset='sourceSet(data:img.image, data:img.widths, data:img.ratio)' expr:width='data:src.width ?: data:img.width'/>
+          </b:with>
+        <b:else/>
+          <img alt='' decoding='async' expr:loading='data:img.eager ? "eager" : "lazy"' expr:src='data:img.image'/>
+        </b:if>
+      </b:includable>
+
+      <!-- Round author photo, with an icon when there is none. Options: image, size, large -->
+      <b:includable id='ink-avatar' var='a'>
+        <span expr:class='data:a.large ? "ink-avatar ink-avatar--lg" : "ink-avatar"'>
+          <b:if cond='data:a.image and (data:a.image + "") not contains "blogblog.com"'>
+            <img alt='' decoding='async' expr:height='data:a.size' expr:src='resizeImage(data:a.image, (data:a.size * 2), "1:1")' expr:width='data:a.size' loading='lazy'/>
+          <b:else/>
+            <b:include data='{ name: "user" }' name='ink-icon'/>
+          </b:if>
+        </span>
+      </b:includable>
+
+      <!-- Date in the blog's time zone. Translate the month names here. -->
+      <b:includable id='ink-date' var='d'>
+        <time expr:datetime='data:d.date.iso8601'><b:if cond='data:d.date.year'><b:switch var='data:d.date.month'><b:case value='1'/>Jan<b:case value='2'/>Feb<b:case value='3'/>Mar<b:case value='4'/>Apr<b:case value='5'/>May<b:case value='6'/>Jun<b:case value='7'/>Jul<b:case value='8'/>Aug<b:case value='9'/>Sep<b:case value='10'/>Oct<b:case value='11'/>Nov<b:case value='12'/>Dec</b:switch> <data:d.date.dayOfMonth/>, <data:d.date.year/><b:else/><data:d.date/></b:if></time>
+      </b:includable>
+
+      <!-- Author and date line of a card -->
+      <b:includable id='ink-meta' var='post'>
+        <div class='ink-meta'>
+          <b:if cond='data:post.author.name'><span class='ink-meta__author'><data:post.author.name/></span></b:if>
+          <b:include data='{ date: data:post.date }' name='ink-date'/>
+        </div>
+      </b:includable>
+
+      <!-- Article card, used by the post lists, related posts and topic sections -->
+      <b:includable id='ink-card' var='post'>
+        <article expr:class='data:post.featuredImage ? "ink-card" : "ink-card ink-card--text"'>
+          <b:if cond='data:post.featuredImage'>
+            <b:with value='data:skin.vars.ink_opt_ratio == "2px" ? "16:9" : (data:skin.vars.ink_opt_ratio == "3px" ? "4:3" : (data:skin.vars.ink_opt_ratio == "4px" ? "1:1" : "3:2"))' var='inkRatio'>
+              <a aria-hidden='true' class='ink-card__media' expr:href='data:post.url' tabindex='-1'>
+                <b:include data='{ image: data:post.featuredImage, width: 640, ratio: data:inkRatio, widths: [320, 480, 640, 960], sizes: "(min-width: 1100px) 400px, (min-width: 640px) 50vw, 100vw" }' name='ink-img'/>
+              </a>
+            </b:with>
+          </b:if>
+          <b:with value='data:post.labels.first' var='label'>
+            <b:if cond='data:label'><a class='ink-kicker' expr:href='data:label.url'><data:label.name/></a></b:if>
+          </b:with>
+          <b:tag class='ink-card__title' expr:name='data:view.isHomepage ? "h3" : "h2"'>
+            <a expr:href='data:post.url'><b:eval expr='data:post.title != "" ? data:post.title : "Untitled"'/></a>
+          </b:tag>
+          <b:if cond='data:post.snippets.short != ""'>
+            <p class='ink-card__excerpt'><data:post.snippets.short/></p>
+          </b:if>
+          <b:include data='post' name='ink-meta'/>
+        </article>
+      </b:includable>
+
+      <!-- Search form. Options: id (unique per page) -->
+      <b:includable id='ink-search-form' var='f'>
+        <form class='ink-search-form' expr:action='data:blog.searchUrl' method='get' role='search'>
+          <label class='ink-sr-only' expr:for='"ink-q-" + data:f.id'>Search this site</label>
+          <input autocomplete='off' class='ink-search-form__input' expr:id='"ink-q-" + data:f.id' expr:value='data:view.isSearch and data:view.search.query ? data:view.search.query.escaped : ""' name='q' placeholder='Search articles…' required='required' type='search'/>
+          <button class='ink-btn ink-btn--solid' type='submit'>
+            <b:include data='{ name: "search" }' name='ink-icon'/>
+            <span class='ink-sr-only'>Search</span>
+          </button>
+        </form>
+      </b:includable>
+
+      <!-- Sharing links: no third-party scripts -->
+      <b:includable id='ink-share' var='post'>
+        <div class='ink-share'>
+          <span class='ink-share__label'>Share</span>
+          <a aria-label='Share on Facebook' class='ink-icon-btn' expr:href='params("https://www.facebook.com/sharer/sharer.php", { u: data:post.url.canonical })' rel='noopener noreferrer' target='_blank'><b:include data='{ name: "facebook" }' name='ink-icon'/></a>
+          <a aria-label='Share on X' class='ink-icon-btn' expr:href='params("https://twitter.com/intent/tweet", { url: data:post.url.canonical, text: data:post.title })' rel='noopener noreferrer' target='_blank'><b:include data='{ name: "x" }' name='ink-icon'/></a>
+          <a aria-label='Share on LinkedIn' class='ink-icon-btn' expr:href='params("https://www.linkedin.com/sharing/share-offsite/", { url: data:post.url.canonical })' rel='noopener noreferrer' target='_blank'><b:include data='{ name: "linkedin" }' name='ink-icon'/></a>
+          <a aria-label='Share on WhatsApp' class='ink-icon-btn' expr:href='params("https://api.whatsapp.com/send", { text: (data:post.title + " " + data:post.url.canonical) })' rel='noopener noreferrer' target='_blank'><b:include data='{ name: "whatsapp" }' name='ink-icon'/></a>
+          <a aria-label='Share by email' class='ink-icon-btn' data-ink-mailto='' expr:href='params("mailto:", { subject: data:post.title, body: data:post.url.canonical })'><b:include data='{ name: "mail" }' name='ink-icon'/></a>
+          <button aria-label='Copy link' class='ink-icon-btn ink-share__copy' expr:data-url='data:post.url.canonical' hidden='hidden' type='button'><b:include data='{ name: "link" }' name='ink-icon'/></button>
+          <button aria-label='More sharing options' class='ink-icon-btn ink-share__native' expr:data-title='data:post.title.escaped' expr:data-url='data:post.url.canonical' hidden='hidden' type='button'><b:include data='{ name: "share" }' name='ink-icon'/></button>
+        </div>
+      </b:includable>
+
+      <!-- Widget heading -->
+      <b:includable id='ink-widget-title'>
+        <b:if cond='data:title != ""'>
+          <h2 class='ink-widget-title'><data:title/></h2>
+        </b:if>
+      </b:includable>
+
+    </b:defaultmarkup>
+
+    <!-- Every Link List gadget: topic sections on the homepage, link columns elsewhere -->
+    <b:defaultmarkup type='LinkList'>
+      <b:includable id='main' var='this'>
+        <b:include name='ink-linklist'/>
+      </b:includable>
+      <b:includable id='ink-linklist'>
+        <b:with value='data:links filter (l => l.target not in ["", "#", "https://"])' var='items'>
+          <b:if cond='data:widget.sectionId == "ink-home-sections"'>
+            <b:include name='ink-topics'/>
+          <b:elseif cond='data:items.notEmpty'/>
+            <b:include name='ink-widget-title'/>
+            <ul class='ink-links'>
+              <b:loop values='data:items' var='link'>
+                <li>
+                  <a expr:href='data:link.target'>
+                    <b:class cond='(data:link.target + "") contains "://"' name='ink-link-external'/>
+                    <b:include data='{ url: data:link.target }' name='ink-social-icon'/>
+                    <span><data:link.name/></span>
+                  </a>
+                </li>
+              </b:loop>
+            </ul>
+          </b:if>
+        </b:with>
+      </b:includable>
+      <b:includable id='ink-topics'>
+        <div class='ink-topics'>
+          <b:loop values='data:items' var='link'>
+            <section class='ink-topic' data-ink-max='4' expr:data-ink-label='data:link.name' expr:data-ink-url='data:link.target'>
+              <div class='ink-section-title'>
+                <h2 class='ink-section-title__text'><a expr:href='data:link.target'><data:link.name/></a></h2>
+                <a class='ink-section-title__more' expr:href='data:link.target'>View all<b:include data='{ name: "arrow-right" }' name='ink-icon'/></a>
+              </div>
+              <div class='ink-grid ink-grid--4 ink-topic__grid'>
+                <b:loop values='1..4' var='n'>
+                  <div aria-hidden='true' class='ink-card ink-skeleton'>
+                    <div class='ink-card__media'/>
+                    <div class='ink-skeleton__line ink-skeleton__line--title'/>
+                    <div class='ink-skeleton__line'/>
+                    <div class='ink-skeleton__line ink-skeleton__line--short'/>
+                  </div>
+                </b:loop>
+              </div>
+            </section>
+          </b:loop>
+        </div>
+      </b:includable>
+    </b:defaultmarkup>
+  </b:defaultmarkups>
+</head>
+
+<body>
+  <b:class cond='data:view.isHomepage' name='ink-home'/>
+  <b:class cond='data:view.isMultipleItems' name='ink-list'/>
+  <b:class cond='data:view.isSingleItem' name='ink-item'/>
+  <b:class cond='data:view.isPost' name='ink-is-post'/>
+  <b:class cond='data:view.isPage' name='ink-is-page'/>
+  <b:class cond='data:view.isSearch' name='ink-search'/>
+  <b:class cond='data:view.isLabelSearch' name='ink-label'/>
+  <b:class cond='data:view.isArchive' name='ink-archive'/>
+  <b:class cond='data:view.isError' name='ink-error'/>
+  <b:class cond='data:skin.vars.ink_opt_sticky != "2px"' name='ink-sticky'/>
+  <b:class cond='data:skin.vars.ink_opt_list == "2px"' name='ink-list-style'/>
+  <b:class cond='data:skin.vars.ink_opt_ratio == "2px"' name='ink-ratio-2'/>
+  <b:class cond='data:skin.vars.ink_opt_ratio == "3px"' name='ink-ratio-3'/>
+  <b:class cond='data:skin.vars.ink_opt_ratio == "4px"' name='ink-ratio-4'/>
+  <b:class cond='data:skin.vars.ink_opt_readtime == "2px"' name='ink-hide-readtime'/>
+  <b:class cond='data:skin.vars.ink_opt_dropcap == "2px"' name='ink-dropcap'/>
+  <b:class cond='data:skin.vars.ink_opt_postsidebar == "2px"' name='ink-post-sidebar'/>
+
+  <div class='ink-shell'>
+    <a class='ink-skip' href='#ink-main'>Skip to content</a>
+    <b:if cond='data:view.isPost and data:skin.vars.ink_opt_progress != "2px"'>
+      <div aria-hidden='true' class='ink-progress'/>
+    </b:if>
+
+    <!-- ================================================================ Header -->
+    <header class='ink-header' role='banner'>
+      <div class='ink-container ink-header__bar'>
+        <button aria-controls='ink-nav' aria-expanded='false' aria-label='Open menu' class='ink-icon-btn ink-menu-toggle' type='button'>
+          <b:include data='{ name: "menu" }' name='ink-icon'/>
+        </button>
+
+        <div class='ink-header__brand'>
+          <b:section class='ink-brand-section' id='ink-header' maxwidgets='2' name='Header: logo and title' showaddelement='yes'>
+            <b:widget id='Header1' locked='true' title='INKORA (Header)' type='Header' version='2' visible='true'>
+              <b:widget-settings>
+                <b:widget-setting name='displayUrl'/>
+                <b:widget-setting name='displayHeight'>0</b:widget-setting>
+                <b:widget-setting name='sectionWidth'>-1</b:widget-setting>
+                <b:widget-setting name='useImage'>false</b:widget-setting>
+                <b:widget-setting name='shrinkToFit'>false</b:widget-setting>
+                <b:widget-setting name='imagePlacement'>BEHIND</b:widget-setting>
+                <b:widget-setting name='displayWidth'>0</b:widget-setting>
+              </b:widget-settings>
+              <b:includable id='main' var='this'>
+                <div class='ink-brand'>
+                  <b:tag class='ink-brand__title' expr:name='data:view.isHomepage ? "h1" : "p"'>
+                    <a expr:href='data:blog.homepageUrl' rel='home'>
+                      <b:if cond='data:useImage and data:sourceUrl'>
+                        <img class='ink-brand__logo' expr:alt='data:imagePlacement == "REPLACE" ? data:title : ""' expr:src='data:sourceUrl'>
+                          <b:attr cond='data:width &gt; 0 and data:height &gt; 0' expr:value='data:width' name='width'/>
+                          <b:attr cond='data:width &gt; 0 and data:height &gt; 0' expr:value='data:height' name='height'/>
+                        </img>
+                        <b:if cond='data:imagePlacement != "REPLACE"'>
+                          <span class='ink-brand__text'><data:title/></span>
+                        </b:if>
+                      <b:else/>
+                        <span class='ink-brand__text'><data:title/></span>
+                      </b:if>
+                    </a>
+                  </b:tag>
+                  <b:if cond='data:description != ""'>
+                    <p class='ink-brand__tagline'><data:description/></p>
+                  </b:if>
+                </div>
+              </b:includable>
+            </b:widget>
+          </b:section>
+        </div>
+
+        <nav aria-label='Main' class='ink-nav' id='ink-nav'>
+          <div class='ink-nav__head'>
+            <span class='ink-nav__label'>Menu</span>
+            <button aria-label='Close menu' class='ink-icon-btn ink-nav__close' type='button'>
+              <b:include data='{ name: "close" }' name='ink-icon'/>
+            </button>
+          </div>
+          <b:section id='ink-navigation' maxwidgets='1' name='Main navigation' showaddelement='no'>
+            <b:widget id='PageList1' locked='true' title='Main navigation' type='PageList' version='2' visible='true'>
+              <b:widget-settings>
+                <b:widget-setting name='homeTitle'>Home</b:widget-setting>
+              </b:widget-settings>
+              <b:includable id='main' var='this'>
+                <ul class='ink-nav__list'>
+                  <b:loop values='data:links' var='link'>
+                    <li>
+                      <b:class cond='data:link.isCurrentPage' name='is-current'/>
+                      <a expr:href='data:link.href'>
+                        <b:attr cond='data:link.isCurrentPage' name='aria-current' value='page'/>
+                        <data:link.title/>
+                      </a>
+                    </li>
+                  </b:loop>
+                </ul>
+              </b:includable>
+            </b:widget>
+          </b:section>
+          <b:include data='{ id: "nav" }' name='ink-search-form'/>
+        </nav>
+
+        <div class='ink-header__actions'>
+          <button aria-controls='ink-search-panel' aria-expanded='false' aria-label='Search' class='ink-icon-btn ink-search-toggle' type='button'>
+            <b:include data='{ name: "search" }' name='ink-icon'/>
+          </button>
+          <button aria-label='Switch to dark mode' aria-pressed='false' class='ink-icon-btn ink-theme-toggle' type='button'>
+            <b:include data='{ name: "moon" }' name='ink-icon'/>
+            <b:include data='{ name: "sun" }' name='ink-icon'/>
+          </button>
+        </div>
+      </div>
+
+      <div class='ink-search-panel' hidden='hidden' id='ink-search-panel'>
+        <div class='ink-container'>
+          <b:include data='{ id: "panel" }' name='ink-search-form'/>
+        </div>
+      </div>
+    </header>
+    <div aria-hidden='true' class='ink-backdrop'/>
+
+    <main class='ink-main' id='ink-main' tabindex='-1'>
+    <!-- ================================================================ Homepage: featured article -->
+    <b:if cond='data:view.isHomepage or data:view.isLayoutMode'>
+      <div class='ink-container ink-hero-wrap'>
+        <b:section class='ink-hero-section' id='ink-hero' maxwidgets='1' name='Homepage: featured article' showaddelement='no'>
+          <b:widget cond='data:view.isHomepage or data:view.isLayoutMode' id='FeaturedPost1' locked='false' title='Featured' type='FeaturedPost' version='2' visible='true'>
+            <b:widget-settings>
+              <b:widget-setting name='showSnippet'>true</b:widget-setting>
+              <b:widget-setting name='showPostTitle'>true</b:widget-setting>
+              <b:widget-setting name='showFirstImage'>true</b:widget-setting>
+              <b:widget-setting name='useMostRecentPost'>true</b:widget-setting>
+            </b:widget-settings>
+            <b:includable id='main' var='this'>
+              <b:loop values='data:posts' var='post'>
+                <article expr:class='data:this.postDisplay.showFeaturedImage and data:post.featuredImage ? "ink-hero" : "ink-hero ink-hero--text"'>
+                  <b:if cond='data:this.postDisplay.showFeaturedImage and data:post.featuredImage'>
+                    <a aria-hidden='true' class='ink-hero__media' expr:href='data:post.url' tabindex='-1'>
+                      <b:include data='{ image: data:post.featuredImage, width: 1200, ratio: "16:10", widths: [480, 720, 960, 1200, 1600], sizes: "(min-width: 900px) 58vw, 100vw", eager: true }' name='ink-img'/>
+                    </a>
+                  </b:if>
+                  <div class='ink-hero__body'>
+                    <b:with value='data:post.labels.first' var='label'>
+                      <b:if cond='data:label'><a class='ink-kicker' expr:href='data:label.url'><data:label.name/></a></b:if>
+                    </b:with>
+                    <h2 class='ink-hero__title'>
+                      <a expr:href='data:post.url'><b:eval expr='data:post.title != "" ? data:post.title : "Untitled"'/></a>
+                    </h2>
+                    <b:if cond='data:this.postDisplay.showSnippet and data:post.snippets.long != ""'>
+                      <p class='ink-hero__excerpt'><b:eval expr='snippet(data:post.snippets.long, { length: 220, links: false, linebreaks: false })'/></p>
+                    </b:if>
+                    <b:include data='post' name='ink-meta'/>
+                  </div>
+                </article>
+              </b:loop>
+            </b:includable>
+          </b:widget>
+        </b:section>
+      </div>
+    </b:if>
+
+      <div class='ink-container'>
+        <div class='ink-layout ink-layout--sidebar'>
+          <div class='ink-primary'>
+            <b:section class='ink-posts-section' id='ink-main-section' name='Main column' preferred='yes' showaddelement='yes'>
+              <b:widget id='Blog1' locked='true' title='Blog Posts' type='Blog' version='2' visible='true'>
+                <b:widget-settings>
+                  <b:widget-setting name='showDateHeader'>false</b:widget-setting>
+                  <b:widget-setting name='showShareButtons'>true</b:widget-setting>
+                  <b:widget-setting name='showCommentLink'>true</b:widget-setting>
+                  <b:widget-setting name='showAuthor'>true</b:widget-setting>
+                  <b:widget-setting name='showAuthorProfile'>true</b:widget-setting>
+                  <b:widget-setting name='showLabels'>true</b:widget-setting>
+                  <b:widget-setting name='showLocation'>false</b:widget-setting>
+                  <b:widget-setting name='showTimestamp'>true</b:widget-setting>
+                  <b:widget-setting name='showInlineAds'>false</b:widget-setting>
+                  <b:widget-setting name='style.layout'>1x1</b:widget-setting>
+                </b:widget-settings>
+
+                <b:includable id='main' var='this'>
+                  <b:if cond='data:view.isError'>
+                    <b:include name='ink-error'/>
+                  <b:elseif cond='data:view.isSingleItem'/>
+                    <b:loop values='data:posts' var='post'>
+                      <b:include data='post' name='ink-article'/>
+                    </b:loop>
+                  <b:else/>
+                    <b:include name='ink-list-header'/>
+                    <b:with value='data:widgets.FeaturedPost filter (w => w.sectionId == "ink-hero") map (w => w.postId)' var='heroIds'>
+                      <b:with value='data:view.isHomepage and (0 in data:heroIds) ? (data:posts skip 1) : (data:view.isHomepage ? data:posts filter (p => p.id not in data:heroIds) : data:posts)' var='shown'>
+                        <b:if cond='data:posts.empty'>
+                          <b:include name='ink-empty'/>
+                        <b:elseif cond='data:shown.notEmpty'/>
+                          <b:if cond='data:view.isHomepage'>
+                            <div class='ink-section-title ink-latest-title'><h2 class='ink-section-title__text'>Latest</h2></div>
+                          </b:if>
+                          <div class='ink-posts'>
+                            <div class='ink-grid'>
+                              <b:loop values='data:shown' var='post'>
+                                <b:include data='post' name='ink-card'/>
+                              </b:loop>
+                            </div>
+                          </div>
+                        </b:if>
+                      </b:with>
+                    </b:with>
+                    <b:include name='ink-pager'/>
+                  </b:if>
+                </b:includable>
+
+                <b:includable id='ink-list-header'>
+                  <b:if cond='data:view.isLabelSearch'>
+                    <header class='ink-page-header'>
+                      <span class='ink-kicker'>Topic</span>
+                      <h1 class='ink-page-header__title'><data:view.search.label/></h1>
+                    </header>
+                  <b:elseif cond='data:view.isSearch and data:view.search.query'/>
+                    <header class='ink-page-header'>
+                      <span class='ink-kicker'>Search results</span>
+                      <h1 class='ink-page-header__title'>“<data:view.search.query.escaped/>”</h1>
+                      <b:include data='{ id: "results" }' name='ink-search-form'/>
+                    </header>
+                  <b:elseif cond='data:view.isArchive'/>
+                    <header class='ink-page-header'>
+                      <span class='ink-kicker'>Archive</span>
+                      <h1 class='ink-page-header__title'><data:blog.pageName/></h1>
+                    </header>
+                  <b:elseif cond='data:view.isSearch'/>
+                    <header class='ink-page-header'>
+                      <span class='ink-kicker'>Archive</span>
+                      <h1 class='ink-page-header__title'><b:eval expr='(data:view.url + "") contains "updated-max=" ? "Earlier articles" : "All articles"'/></h1>
+                    </header>
+                  </b:if>
+                </b:includable>
+
+                <b:includable id='ink-empty'>
+                  <div class='ink-empty'>
+                    <b:if cond='data:view.isSearch and data:view.search.query'>
+                      <h2 class='ink-empty__title'>Nothing matched your search</h2>
+                      <p>Try other words, or browse the latest articles.</p>
+                    <b:elseif cond='data:view.isLabelSearch'/>
+                      <h2 class='ink-empty__title'>No articles in this topic yet</h2>
+                      <p>New articles with this label will appear here.</p>
+                    <b:elseif cond='data:view.isHomepage'/>
+                      <h2 class='ink-empty__title'>Nothing published yet</h2>
+                      <p>Articles appear here as soon as they are published.</p>
+                    <b:else/>
+                      <h2 class='ink-empty__title'>No articles here</h2>
+                      <p>There is nothing to show on this page.</p>
+                    </b:if>
+                    <b:if cond='!data:view.isHomepage'>
+                      <a class='ink-btn' expr:href='data:blog.homepageUrl'>Back to the homepage</a>
+                    </b:if>
+                  </div>
+                </b:includable>
+
+                <b:includable id='ink-pager'>
+                  <b:if cond='data:newerPageUrl or data:olderPageUrl'>
+                    <nav aria-label='Pagination' class='ink-pager'>
+                      <b:if cond='data:newerPageUrl'>
+                        <a class='ink-btn ink-pager__newer' expr:href='data:newerPageUrl' rel='prev'>
+                          <b:include data='{ name: "arrow-left" }' name='ink-icon'/>
+                          <span>Newer articles</span>
+                        </a>
+                      </b:if>
+                      <b:if cond='data:view.url != data:blog.homepageUrl'>
+                        <a class='ink-pager__home' expr:href='data:blog.homepageUrl'>Home</a>
+                      </b:if>
+                      <b:if cond='data:olderPageUrl'>
+                        <a class='ink-btn ink-pager__older' expr:href='data:olderPageUrl' rel='next'>
+                          <span>Older articles</span>
+                          <b:include data='{ name: "arrow-right" }' name='ink-icon'/>
+                        </a>
+                      </b:if>
+                    </nav>
+                  </b:if>
+                </b:includable>
+
+                <b:includable id='ink-article' var='post'>
+                  <article expr:class='data:view.isPage ? "ink-article ink-page" : "ink-article ink-post"' expr:id='"post-" + data:post.id'>
+                    <header class='ink-article__header'>
+                      <b:if cond='data:view.isPost'>
+                        <nav aria-label='Breadcrumb' class='ink-breadcrumb'>
+                          <ol>
+                            <li><a expr:href='data:blog.homepageUrl'>Home</a></li>
+                            <b:if cond='data:post.labels.first'>
+                              <li><a expr:href='data:post.labels.first.url'><data:post.labels.first.name/></a></li>
+                            </b:if>
+                          </ol>
+                        </nav>
+                      </b:if>
+                      <h1 class='ink-article__title'><b:eval expr='data:post.title != "" ? data:post.title : "Untitled"'/></h1>
+                      <b:if cond='data:view.isPost and data:blog.metaDescription'>
+                        <p class='ink-article__deck'><data:blog.metaDescription/></p>
+                      </b:if>
+                      <b:if cond='data:view.isPost'>
+                        <div class='ink-byline'>
+                          <div class='ink-byline__who'>
+                            <b:include data='{ image: data:post.author.authorPhoto.image, size: 44 }' name='ink-avatar'/>
+                            <div>
+                              <div class='ink-meta'>
+                                <span>By <b:if cond='data:post.author.profileUrl'><a class='ink-meta__author' expr:href='data:post.author.profileUrl' rel='author'><data:post.author.name/></a><b:else/><span class='ink-meta__author'><data:post.author.name/></span></b:if></span>
+                              </div>
+                              <div class='ink-meta'>
+                                <b:include data='{ date: data:post.date }' name='ink-date'/>
+                                <span data-ink-readtime=''/>
+                              </div>
+                            </div>
+                          </div>
+                          <b:include data='post' name='ink-share'/>
+                        </div>
+                      </b:if>
+                    </header>
+
+                    <div class='ink-prose post-body entry-content' expr:id='"post-body-" + data:post.id'>
+                      <data:post.body/>
+                    </div>
+
+                    <b:if cond='data:view.isPost'>
+                      <footer class='ink-article__footer'>
+                        <b:if cond='data:post.labels.notEmpty'>
+                          <ul aria-label='Topics' class='ink-article__tags'>
+                            <b:loop values='data:post.labels' var='label'>
+                              <li><a class='ink-tag' expr:href='data:label.url' rel='tag'><data:label.name/></a></li>
+                            </b:loop>
+                          </ul>
+                        </b:if>
+                        <div class='ink-article__share'>
+                          <p class='ink-article__share-text'>Enjoyed this article? Pass it on.</p>
+                          <b:include data='post' name='ink-share'/>
+                        </div>
+                      </footer>
+
+                      <b:if cond='data:post.author.name'>
+                        <aside aria-label='About the author' class='ink-author'>
+                          <b:include data='{ image: data:post.author.authorPhoto.image, size: 80, large: true }' name='ink-avatar'/>
+                          <div>
+                            <p class='ink-author__eyebrow'>Written by</p>
+                            <p class='ink-author__name'><data:post.author.name/></p>
+                            <b:if cond='data:post.author.aboutMe'>
+                              <p class='ink-author__bio'><data:post.author.aboutMe/></p>
+                            </b:if>
+                            <b:if cond='data:post.author.profileUrl'>
+                              <a class='ink-author__link' expr:href='data:post.author.profileUrl' rel='author'>View profile<b:include data='{ name: "arrow-right" }' name='ink-icon'/></a>
+                            </b:if>
+                          </div>
+                        </aside>
+                      </b:if>
+
+                      <b:if cond='data:newerPageUrl or data:olderPageUrl'>
+                        <nav aria-label='More articles' class='ink-post-nav'>
+                          <b:if cond='data:newerPageUrl'>
+                            <a class='ink-post-nav__newer' expr:href='data:newerPageUrl' rel='prev'>
+                              <span class='ink-post-nav__dir'><b:include data='{ name: "arrow-left" }' name='ink-icon'/>Newer</span>
+                              <span class='ink-post-nav__title'>Read the next article</span>
+                            </a>
+                          </b:if>
+                          <b:if cond='data:olderPageUrl'>
+                            <a class='ink-post-nav__older' expr:href='data:olderPageUrl' rel='next'>
+                              <span class='ink-post-nav__dir'>Older<b:include data='{ name: "arrow-right" }' name='ink-icon'/></span>
+                              <span class='ink-post-nav__title'>Read the previous article</span>
+                            </a>
+                          </b:if>
+                        </nav>
+                      </b:if>
+
+                      <b:if cond='data:post.labels.notEmpty'>
+                        <section aria-labelledby='ink-related-title' class='ink-related' data-ink-max='3' expr:data-ink-post='data:post.id' hidden='hidden' id='ink-related'>
+                          <div class='ink-section-title'><h2 class='ink-section-title__text' id='ink-related-title'>Keep reading</h2></div>
+                          <div class='ink-grid ink-grid--3 ink-related__grid'/>
+                          <b:loop values='data:post.labels' var='label'>
+                            <span class='ink-related__label' expr:data-label='data:label.name' hidden='hidden'/>
+                          </b:loop>
+                        </section>
+                      </b:if>
+                    </b:if>
+                  </article>
+
+                  <b:if cond='data:post.allowComments'>
+                    <div class='ink-comments'>
+                      <b:include data='post' name='commentPicker'/>
+                    </div>
+                  </b:if>
+
+                  <b:include cond='data:view.isPost' data='post' name='ink-jsonld'/>
+                </b:includable>
+
+                <b:includable id='ink-jsonld' var='post'>
+                  <script type='application/ld+json'>{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "mainEntityOfPage": {"@type": "WebPage", "@id": "<data:post.url.canonical.jsonEscaped/>"},
+  "headline": "<data:post.title.jsonEscaped/>",
+  "description": "<b:eval expr='snippet(data:post.snippets.long, { length: 160, links: false, linebreaks: false }).jsonEscaped'/>",
+  "datePublished": "<data:post.date.iso8601.jsonEscaped/>",
+  "dateModified": "<data:post.lastUpdated.iso8601.jsonEscaped/>",
+  <b:if cond='data:post.featuredImage.isResizable'><b:with value='resizeImage(data:post.featuredImage, 1280, "16:9")' var='image'>"image": {"@type": "ImageObject", "url": "<data:image.jsonEscaped/>", "width": 1280, "height": 720},</b:with></b:if>
+  "author": {"@type": "Person", "name": "<data:post.author.name.jsonEscaped/>"<b:if cond='data:post.author.profileUrl'>, "url": "<data:post.author.profileUrl.jsonEscaped/>"</b:if>},
+  "publisher": {"@type": "Organization", "name": "<data:blog.title.jsonEscaped/>", "url": "<data:blog.homepageUrl.canonical.jsonEscaped/>"}
+}</script>
+                </b:includable>
+
+                <b:includable id='ink-error'>
+                  <section aria-labelledby='ink-error-title' class='ink-error-page'>
+                    <p aria-hidden='true' class='ink-error-page__code'>404</p>
+                    <h1 class='ink-error-page__title' id='ink-error-title'>This page could not be found</h1>
+                    <div class='ink-error-page__text'>
+                      <b:if cond='data:navMessage'><data:navMessage/><b:else/>The link may be broken, or the page may have been removed.</b:if>
+                    </div>
+                    <b:include data='{ id: "error" }' name='ink-search-form'/>
+                    <div class='ink-error-page__actions'>
+                      <a class='ink-btn ink-btn--solid' expr:href='data:blog.homepageUrl'>Go to the homepage</a>
+                    </div>
+                  </section>
+                </b:includable>
+              </b:widget>
+            </b:section>
+          </div>
+
+          <aside aria-label='Sidebar' class='ink-sidebar'>
+            <b:section id='ink-sidebar' name='Sidebar' showaddelement='yes'>
+              <b:widget id='Profile1' locked='false' title='About' type='Profile' version='2' visible='true'>
+                <b:widget-settings>
+                  <b:widget-setting name='showaboutme'>true</b:widget-setting>
+                  <b:widget-setting name='showlocation'>false</b:widget-setting>
+                </b:widget-settings>
+                <b:includable id='main' var='this'>
+                  <b:include name='ink-widget-title'/>
+                  <b:if cond='data:team'>
+                    <b:include name='content'/>
+                  <b:else/>
+                    <div class='ink-profile'>
+                      <div class='ink-profile__head'>
+                        <b:include data='{ image: data:authorPhoto.image, size: 80, large: true }' name='ink-avatar'/>
+                        <div>
+                          <p class='ink-profile__name'><data:displayname/></p>
+                          <b:if cond='data:showlocation and data:location != ""'>
+                            <p class='ink-profile__location'><data:location/></p>
+                          </b:if>
+                        </div>
+                      </div>
+                      <b:if cond='data:showaboutme and data:aboutme != ""'>
+                        <p class='ink-profile__bio'><data:aboutme/></p>
+                      </b:if>
+                      <a class='ink-profile__link' expr:href='data:userUrl' rel='author'>View full profile<b:include data='{ name: "arrow-right" }' name='ink-icon'/></a>
+                    </div>
+                  </b:if>
+                </b:includable>
+              </b:widget>
+
+              <b:widget id='PopularPosts1' locked='false' title='Most read' type='PopularPosts' version='2' visible='true'>
+                <b:widget-settings>
+                  <b:widget-setting name='numItemsToShow'>5</b:widget-setting>
+                  <b:widget-setting name='showThumbnails'>true</b:widget-setting>
+                  <b:widget-setting name='showSnippets'>false</b:widget-setting>
+                  <b:widget-setting name='timeRange'>LAST_MONTH</b:widget-setting>
+                </b:widget-settings>
+                <b:includable id='main' var='this'>
+                  <b:with value='data:view.isPost ? data:posts filter (p => p.id != data:view.postId) : data:posts' var='list'>
+                    <b:if cond='data:list.notEmpty'>
+                      <b:include name='ink-widget-title'/>
+                      <ol class='ink-popular'>
+                        <b:loop index='i' values='data:list' var='post'>
+                          <li class='ink-popular__item'>
+                            <b:if cond='data:i == 0 and data:this.postDisplay.showFeaturedImage and data:post.featuredImage'>
+                              <a aria-hidden='true' class='ink-popular__thumb' expr:href='data:post.url' tabindex='-1'>
+                                <b:include data='{ image: data:post.featuredImage, width: 640, ratio: "3:2", widths: [320, 480, 640], sizes: "(min-width: 1100px) 320px, 100vw" }' name='ink-img'/>
+                              </a>
+                            </b:if>
+                            <div>
+                              <h3 class='ink-popular__title'><a expr:href='data:post.url'><b:eval expr='data:post.title != "" ? data:post.title : "Untitled"'/></a></h3>
+                              <b:if cond='data:this.postDisplay.showSnippet and data:post.snippets.short != ""'>
+                                <p class='ink-popular__snippet'><data:post.snippets.short/></p>
+                              </b:if>
+                              <div class='ink-meta'><b:include data='{ date: data:post.date }' name='ink-date'/></div>
+                            </div>
+                          </li>
+                        </b:loop>
+                      </ol>
+                    </b:if>
+                  </b:with>
+                </b:includable>
+              </b:widget>
+
+              <b:widget id='Label1' locked='false' title='Topics' type='Label' version='2' visible='true'>
+                <b:widget-settings>
+                  <b:widget-setting name='sorting'>FREQUENCY</b:widget-setting>
+                  <b:widget-setting name='display'>CLOUD</b:widget-setting>
+                  <b:widget-setting name='selectedLabelsList'/>
+                  <b:widget-setting name='showType'>ALL</b:widget-setting>
+                  <b:widget-setting name='showFreqNumbers'>true</b:widget-setting>
+                </b:widget-settings>
+                <b:includable id='main' var='this'>
+                  <b:if cond='data:labels.notEmpty'>
+                    <b:include name='ink-widget-title'/>
+                    <ul class='ink-tags'>
+                      <b:loop values='data:labels' var='label'>
+                        <li>
+                          <a class='ink-tag' expr:href='data:label.url'>
+                            <b:attr cond='data:view.isLabelSearch and data:view.search.label == data:label.name' name='aria-current' value='page'/>
+                            <data:label.name/>
+                            <b:if cond='data:this.showFreqNumbers'><span class='ink-tag__count'><data:label.count/></span></b:if>
+                          </a>
+                        </li>
+                      </b:loop>
+                    </ul>
+                  </b:if>
+                </b:includable>
+              </b:widget>
+
+              <b:widget id='BlogArchive1' locked='false' title='Archive' type='BlogArchive' version='2' visible='true'>
+                <b:widget-settings>
+                  <b:widget-setting name='showStyle'>MENU</b:widget-setting>
+                  <b:widget-setting name='yearPattern'>yyyy</b:widget-setting>
+                  <b:widget-setting name='showWeekEnd'>true</b:widget-setting>
+                  <b:widget-setting name='monthPattern'>MMMM yyyy</b:widget-setting>
+                  <b:widget-setting name='dayPattern'>MMM dd</b:widget-setting>
+                  <b:widget-setting name='weekPattern'>MM/dd</b:widget-setting>
+                  <b:widget-setting name='chronological'>false</b:widget-setting>
+                  <b:widget-setting name='showPosts'>false</b:widget-setting>
+                  <b:widget-setting name='frequency'>MONTHLY</b:widget-setting>
+                </b:widget-settings>
+              </b:widget>
+            </b:section>
+          </aside>
+        </div>
+      </div>
+
+      <!-- ================================================================ Homepage: topic sections -->
+      <b:if cond='data:view.isHomepage or data:view.isLayoutMode'>
+        <div class='ink-container ink-topics-wrap'>
+          <b:section id='ink-home-sections' name='Homepage: topic sections' showaddelement='yes'>
+            <b:widget id='LinkList3' locked='false' title='Topic sections' type='LinkList' version='2' visible='true'>
+              <b:widget-settings>
+                <b:widget-setting name='sorting'>NONE</b:widget-setting>
+                <b:widget-setting name='text-0'>Technology</b:widget-setting>
+                <b:widget-setting name='link-0'>/search/label/Technology</b:widget-setting>
+                <b:widget-setting name='text-1'>Culture</b:widget-setting>
+                <b:widget-setting name='link-1'>/search/label/Culture</b:widget-setting>
+                <b:widget-setting name='text-2'>Ideas</b:widget-setting>
+                <b:widget-setting name='link-2'>/search/label/Ideas</b:widget-setting>
+              </b:widget-settings>
+              <b:includable id='main' var='this'>
+                  <b:include name='ink-linklist'/>
+                </b:includable>
+              </b:widget>
+          </b:section>
+        </div>
+      </b:if>
+    </main>
+
+    <!-- ================================================================ Footer -->
+    <footer class='ink-footer' role='contentinfo'>
+      <div class='ink-container'>
+        <div class='ink-footer__grid'>
+          <div class='ink-footer__intro'>
+            <a class='ink-footer__brand' expr:href='data:blog.homepageUrl'><data:blog.title/></a>
+            <div class='ink-footer__about'>
+              <b:section id='ink-footer-about' maxwidgets='1' name='Footer: about text' showaddelement='no'>
+                <b:widget id='HTML1' locked='false' title='About' type='HTML' version='2' visible='true'>
+                  <b:widget-settings>
+                    <b:widget-setting name='content'><![CDATA[A beautiful space for ideas. Edit this text in Layout › Footer: about text.]]></b:widget-setting>
+                  </b:widget-settings>
+                  <b:includable id='main'>
+                    <div class='widget-content'><data:content/></div>
+                  </b:includable>
+                </b:widget>
+              </b:section>
+            </div>
+          </div>
+          <div class='ink-footer__cols'>
+            <b:section id='ink-footer-links' name='Footer: link columns' showaddelement='yes'>
+              <b:widget id='LinkList1' locked='false' title='Explore' type='LinkList' version='2' visible='true'>
+                <b:widget-settings>
+                  <b:widget-setting name='sorting'>NONE</b:widget-setting>
+                  <b:widget-setting name='text-0'>Home</b:widget-setting>
+                  <b:widget-setting name='link-0'>/</b:widget-setting>
+                  <b:widget-setting name='text-1'>All articles</b:widget-setting>
+                  <b:widget-setting name='link-1'>/search</b:widget-setting>
+                </b:widget-settings>
+                <b:includable id='main' var='this'>
+                    <b:include name='ink-linklist'/>
+                  </b:includable>
+                </b:widget>
+              <b:widget id='LinkList2' locked='false' title='Follow' type='LinkList' version='2' visible='true'>
+                <b:widget-settings>
+                  <b:widget-setting name='sorting'>NONE</b:widget-setting>
+                  <b:widget-setting name='text-0'>X</b:widget-setting>
+                  <b:widget-setting name='link-0'>#</b:widget-setting>
+                  <b:widget-setting name='text-1'>Instagram</b:widget-setting>
+                  <b:widget-setting name='link-1'>#</b:widget-setting>
+                  <b:widget-setting name='text-2'>LinkedIn</b:widget-setting>
+                  <b:widget-setting name='link-2'>#</b:widget-setting>
+                  <b:widget-setting name='text-3'>YouTube</b:widget-setting>
+                  <b:widget-setting name='link-3'>#</b:widget-setting>
+                  <b:widget-setting name='text-4'>RSS feed</b:widget-setting>
+                  <b:widget-setting name='link-4'>/feeds/posts/default</b:widget-setting>
+                </b:widget-settings>
+                <b:includable id='main' var='this'>
+                    <b:include name='ink-linklist'/>
+                  </b:includable>
+                </b:widget>
+            </b:section>
+          </div>
+        </div>
+
+        <div class='ink-footer__bottom'>
+          <p class='ink-footer__copy'>© <span data-ink-year=''/> <data:blog.title/></p>
+          <b:section id='ink-footer-bottom' maxwidgets='1' name='Footer: attribution' showaddelement='no'>
+            <b:widget id='Attribution1' locked='true' title='' type='Attribution' version='2' visible='true'>
+              <b:widget-settings>
+                <b:widget-setting name='copyright'/>
+              </b:widget-settings>
+            </b:widget>
+          </b:section>
+          <p class='ink-footer__credit'>Theme: <a href='https://github.com/katulubapaul/BloggerTemplate' rel='noopener'>INKORA</a></p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Strings and settings for the theme script. Translate or adjust here. -->
+  <script id='ink-config' type='application/json'>{"relatedCount": 3, "wordsPerMinute": 220, "i18n": {"minRead": "min read", "copied": "Link copied", "copyLink": "Copy link", "openMenu": "Open menu", "closeMenu": "Close menu", "toDark": "Switch to dark mode", "toLight": "Switch to light mode", "loadError": "These articles could not be loaded.", "browse": "Browse all", "untitled": "Untitled"}}</script>
+
+  <b:if cond='!data:view.isLayoutMode'>
+    <script>/*<![CDATA[*/
+//@inkora-main:begin
+/*! INKORA 1.0.0 | MIT | https://github.com/katulubapaul/BloggerTemplate */
+/*
+  Progressive enhancements for the INKORA Blogger theme.
+  Everything essential (posts, navigation, search, pagination, comments) works
+  without this script; it adds the mobile menu, the search panel, the colour
+  mode switch, reading time, related posts and homepage topic sections.
+
+  Edit this file, then run `python3 tools/build.py` to copy it into inkora.xml.
+  Note: never write two closing square brackets followed by ">" in this file.
+*/
+(function () {
+  'use strict';
+
+  var d = document;
+  var html = d.documentElement;
+  var body = d.body;
+  var THEME_KEY = 'inkora-theme';
+
+  function $(sel, root) { return (root || d).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || d).querySelectorAll(sel)); }
+
+  function readConfig() {
+    var el = d.getElementById('ink-config');
+    try { return el ? JSON.parse(el.textContent) : {}; } catch (e) { return {}; }
+  }
+  var config = readConfig();
+  var t = config.i18n || {};
+  function str(key, fallback) { return t[key] || fallback; }
+
+  /* --------------------------------------------------------------- Colour mode */
+  var themeBtn = $('.ink-theme-toggle');
+  var media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+  function storedTheme() {
+    try { return localStorage.getItem(THEME_KEY); } catch (e) { return null; }
+  }
+
+  function syncThemeUI() {
+    var dark = html.getAttribute('data-theme') === 'dark';
+    if (themeBtn) {
+      themeBtn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+      themeBtn.setAttribute('aria-label', dark ? str('toLight', 'Switch to light mode') : str('toDark', 'Switch to dark mode'));
+    }
+    var meta = $('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', getComputedStyle(body).backgroundColor);
+  }
+
+  function setTheme(theme, persist) {
+    html.setAttribute('data-theme', theme);
+    if (persist) { try { localStorage.setItem(THEME_KEY, theme); } catch (e) { /* private mode */ } }
+    syncThemeUI();
+  }
+
+  if (themeBtn) {
+    themeBtn.addEventListener('click', function () {
+      setTheme(html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true);
+    });
+  }
+  if (media) {
+    var onSchemeChange = function (e) {
+      var stored = storedTheme();
+      if (html.getAttribute('data-scheme') === 'auto' && stored !== 'light' && stored !== 'dark') {
+        setTheme(e.matches ? 'dark' : 'light', false);
+      }
+    };
+    if (media.addEventListener) media.addEventListener('change', onSchemeChange);
+    else if (media.addListener) media.addListener(onSchemeChange);
+  }
+  syncThemeUI();
+
+  /* --------------------------------------------------------------- Mobile menu */
+  var nav = d.getElementById('ink-nav');
+  var menuBtn = $('.ink-menu-toggle');
+  var closeBtn = $('.ink-nav__close');
+  var backdrop = $('.ink-backdrop');
+  var desktop = window.matchMedia ? window.matchMedia('(min-width: 900px)') : null;
+  var FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
+
+  function navIsOpen() { return html.classList.contains('ink-nav-open'); }
+
+  function openNav() {
+    if (!nav) return;
+    html.classList.add('ink-nav-open');
+    nav.setAttribute('role', 'dialog');
+    nav.setAttribute('aria-modal', 'true');
+    menuBtn.setAttribute('aria-expanded', 'true');
+    menuBtn.setAttribute('aria-label', str('closeMenu', 'Close menu'));
+    var first = $(FOCUSABLE, nav);
+    if (first) setTimeout(function () { first.focus(); }, 50);
+  }
+
+  function closeNav(returnFocus) {
+    if (!nav || !navIsOpen()) return;
+    html.classList.remove('ink-nav-open');
+    nav.removeAttribute('role');
+    nav.removeAttribute('aria-modal');
+    menuBtn.setAttribute('aria-expanded', 'false');
+    menuBtn.setAttribute('aria-label', str('openMenu', 'Open menu'));
+    if (returnFocus) menuBtn.focus();
+  }
+
+  if (nav && menuBtn) {
+    menuBtn.addEventListener('click', function () { navIsOpen() ? closeNav(true) : openNav(); });
+    if (closeBtn) closeBtn.addEventListener('click', function () { closeNav(true); });
+    if (backdrop) backdrop.addEventListener('click', function () { closeNav(true); });
+    nav.addEventListener('keydown', function (e) {
+      if (!navIsOpen() || e.key !== 'Tab') return;
+      var items = $$(FOCUSABLE, nav).filter(function (el) { return el.offsetParent !== null; });
+      if (!items.length) return;
+      var first = items[0];
+      var last = items[items.length - 1];
+      if (e.shiftKey && d.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && d.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+    if (desktop) {
+      var onDesktop = function (e) { if (e.matches) closeNav(false); };
+      if (desktop.addEventListener) desktop.addEventListener('change', onDesktop);
+      else if (desktop.addListener) desktop.addListener(onDesktop);
+    }
+  }
+
+  /* --------------------------------------------------------------- Search panel */
+  var searchBtn = $('.ink-search-toggle');
+  var searchPanel = d.getElementById('ink-search-panel');
+
+  function closeSearch(returnFocus) {
+    if (!searchPanel || searchPanel.hidden) return;
+    searchPanel.hidden = true;
+    searchBtn.setAttribute('aria-expanded', 'false');
+    if (returnFocus) searchBtn.focus();
+  }
+
+  if (searchBtn && searchPanel) {
+    searchBtn.addEventListener('click', function () {
+      if (searchPanel.hidden) {
+        closeNav(false);
+        searchPanel.hidden = false;
+        searchBtn.setAttribute('aria-expanded', 'true');
+        var input = $('input', searchPanel);
+        if (input) input.focus();
+      } else {
+        closeSearch(true);
+      }
+    });
+  }
+
+  d.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' && e.key !== 'Esc') return;
+    if (navIsOpen()) closeNav(true);
+    else closeSearch(true);
+  });
+
+  /* --------------------------------------------------------------- Article */
+  var article = $('.ink-post');
+  var prose = article ? $('.ink-prose', article) : null;
+
+  // Reading time
+  if (prose) {
+    var text = (prose.textContent || '').trim();
+    var words = text ? text.split(/\s+/).length : 0;
+    // Count CJK characters separately: they are not separated by spaces.
+    var cjk = (text.match(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/g) || []).length;
+    var minutes = Math.max(1, Math.round((words + cjk / 2) / (Number(config.wordsPerMinute) || 220)));
+    $$('[data-ink-readtime]').forEach(function (el) { el.textContent = minutes + ' ' + str('minRead', 'min read'); });
+  }
+
+  // Images and links in the article body
+  if (prose) {
+    $$('img', prose).forEach(function (img, i) {
+      if (i > 1 && !img.hasAttribute('loading')) img.setAttribute('loading', 'lazy');
+      if (!img.hasAttribute('decoding')) img.setAttribute('decoding', 'async');
+    });
+    $$('a[target="_blank"]', prose).forEach(function (a) {
+      var rel = (a.getAttribute('rel') || '').split(/\s+/);
+      if (rel.indexOf('noopener') < 0) rel.push('noopener');
+      a.setAttribute('rel', rel.join(' ').trim());
+    });
+  }
+
+  // Reading progress
+  var progress = $('.ink-progress');
+  if (progress && article) {
+    var ticking = false;
+    var update = function () {
+      ticking = false;
+      var rect = article.getBoundingClientRect();
+      var total = rect.height - window.innerHeight;
+      var p = total > 0 ? Math.min(1, Math.max(0, -rect.top / total)) : 1;
+      progress.style.transform = 'scaleX(' + p.toFixed(4) + ')';
+    };
+    var onScroll = function () { if (!ticking) { ticking = true; window.requestAnimationFrame(update); } };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    update();
+  }
+
+  /* --------------------------------------------------------------- Sharing */
+  var live = d.createElement('div');
+  live.className = 'ink-sr-only';
+  live.setAttribute('aria-live', 'polite');
+  body.appendChild(live);
+
+  function announce(msg) { live.textContent = ''; setTimeout(function () { live.textContent = msg; }, 30); }
+
+  function copyText(value) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(value);
+    return new Promise(function (resolve, reject) {
+      var area = d.createElement('textarea');
+      area.value = value;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      body.appendChild(area);
+      area.select();
+      try { d.execCommand('copy') ? resolve() : reject(); } catch (e) { reject(e); }
+      body.removeChild(area);
+    });
+  }
+
+  $$('.ink-share__copy').forEach(function (btn) {
+    btn.hidden = false;
+    btn.addEventListener('click', function () {
+      copyText(btn.getAttribute('data-url') || location.href).then(function () {
+        btn.classList.add('is-done');
+        btn.setAttribute('aria-label', str('copied', 'Link copied'));
+        announce(str('copied', 'Link copied'));
+        setTimeout(function () {
+          btn.classList.remove('is-done');
+          btn.setAttribute('aria-label', str('copyLink', 'Copy link'));
+        }, 2000);
+      }, function () { /* clipboard refused: nothing to do */ });
+    });
+  });
+
+  if (navigator.share) {
+    $$('.ink-share__native').forEach(function (btn) {
+      btn.hidden = false;
+      btn.addEventListener('click', function () {
+        navigator.share({ title: btn.getAttribute('data-title') || d.title, url: btn.getAttribute('data-url') || location.href })
+          .catch(function () { /* dismissed */ });
+      });
+    });
+  }
+
+  // Mail clients show "+" literally: use %20 for spaces in mailto links.
+  $$('[data-ink-mailto]').forEach(function (a) { a.href = a.href.replace(/\+/g, '%20'); });
+
+  /* --------------------------------------------------------------- Feeds */
+  var ratioClass = (body.className.match(/ink-ratio-(\d)/) || [])[1];
+  var RATIOS = { '1': [3, 2], '2': [16, 9], '3': [4, 3], '4': [1, 1] };
+  var ratio = RATIOS[ratioClass || '1'];
+  var locale = (html.getAttribute('lang') || 'en').replace('_', '-');
+  var dateFormat = null;
+  try { dateFormat = new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'short', day: 'numeric' }); } catch (e) { /* old browser */ }
+
+  function resizeThumb(url, width) {
+    if (!url) return '';
+    var height = Math.round(width * ratio[1] / ratio[0]);
+    var size = 'w' + width + '-h' + height + '-p-k-no-nu';
+    if (/\/s\d+(-c)?\//.test(url)) return url.replace(/\/s\d+(-c)?\//, '/' + size + '/');
+    if (/=s\d+(-c)?$/.test(url)) return url.replace(/=s\d+(-c)?$/, '=' + size);
+    if (/ytimg\.com|img\.youtube\.com/.test(url)) return url.replace(/\/default\.jpg/, '/hqdefault.jpg');
+    return url;
+  }
+
+  function parseEntry(entry) {
+    var alt = (entry.link || []).filter(function (l) { return l.rel === 'alternate'; })[0];
+    var id = ((entry.id && entry.id.$t) || '').split('.post-')[1] || '';
+    var summary = (entry.summary && entry.summary.$t) || '';
+    var author = entry.author && entry.author[0] && entry.author[0].name ? entry.author[0].name.$t : '';
+    return {
+      id: id,
+      url: alt ? alt.href : '#',
+      title: (entry.title && entry.title.$t) || str('untitled', 'Untitled'),
+      summary: summary.length > 160 ? summary.slice(0, 157).replace(/\s+\S*$/, '') + '…' : summary,
+      image: entry.media$thumbnail ? entry.media$thumbnail.url : '',
+      published: (entry.published && entry.published.$t) || '',
+      label: entry.category && entry.category[0] ? entry.category[0].term : '',
+      author: author === 'Unknown' ? '' : author
+    };
+  }
+
+  function el(tag, cls, textValue) {
+    var node = d.createElement(tag);
+    if (cls) node.className = cls;
+    if (textValue != null) node.textContent = textValue;
+    return node;
+  }
+
+  function buildCard(post, opts) {
+    var card = el('article', post.image ? 'ink-card' : 'ink-card ink-card--text');
+    if (opts.small) card.className += ' ink-card--small';
+    if (post.image) {
+      var media = el('a', 'ink-card__media');
+      media.href = post.url;
+      media.tabIndex = -1;
+      media.setAttribute('aria-hidden', 'true');
+      var img = el('img');
+      img.src = resizeThumb(post.image, 640);
+      img.alt = '';
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.width = 640;
+      img.height = Math.round(640 * ratio[1] / ratio[0]);
+      media.appendChild(img);
+      card.appendChild(media);
+    }
+    if (post.label && opts.showLabel) {
+      var kicker = el('a', 'ink-kicker', post.label);
+      kicker.href = '/search/label/' + encodeURIComponent(post.label);
+      card.appendChild(kicker);
+    }
+    var title = el(opts.heading || 'h3', 'ink-card__title');
+    var link = el('a', null, post.title);
+    link.href = post.url;
+    title.appendChild(link);
+    card.appendChild(title);
+    if (post.summary && !opts.small) card.appendChild(el('p', 'ink-card__excerpt', post.summary));
+    var meta = el('div', 'ink-meta');
+    if (post.author) meta.appendChild(el('span', 'ink-meta__author', post.author));
+    if (post.published) {
+      var time = el('time', null, dateFormat ? dateFormat.format(new Date(post.published)) : post.published.slice(0, 10));
+      time.setAttribute('datetime', post.published);
+      meta.appendChild(time);
+    }
+    card.appendChild(meta);
+    return card;
+  }
+
+  function feedUrl(label, max) {
+    return '/feeds/posts/summary' + (label ? '/-/' + encodeURIComponent(label) : '') +
+      '?alt=json&orderby=published&max-results=' + max;
+  }
+
+  function fetchPosts(label, max) {
+    return fetch(feedUrl(label, max), { credentials: 'same-origin' })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (data) { return ((data.feed && data.feed.entry) || []).map(parseEntry); });
+  }
+
+  // Run fn once the node is near the viewport or has been scrolled past.
+  // A scroll check (rather than IntersectionObserver) also catches readers
+  // who jump straight past the node with the End key or an anchor link.
+  function whenVisible(node, fn) {
+    var done = false;
+    var check = function () {
+      if (done || node.getBoundingClientRect().top > window.innerHeight + 400) return;
+      done = true;
+      window.removeEventListener('scroll', check);
+      window.removeEventListener('resize', check);
+      fn();
+    };
+    window.addEventListener('scroll', check, { passive: true });
+    window.addEventListener('resize', check);
+    check();
+  }
+
+  function labelFromSection(section) {
+    var url = section.getAttribute('data-ink-url') || '';
+    var match = url.match(/\/search\/label\/([^?#/]+)/);
+    if (match) {
+      try { return decodeURIComponent(match[1].replace(/\+/g, ' ')); } catch (e) { return match[1]; }
+    }
+    return section.getAttribute('data-ink-label') || '';
+  }
+
+  // Homepage topic sections
+  // All sections load together once the block nears the viewport, so a reader
+  // who jumps past one (End key, anchor link) never leaves it unloaded.
+  function loadTopic(section) {
+    var grid = $('.ink-topic__grid', section);
+    var max = Number(section.getAttribute('data-ink-max')) || 4;
+    (function () {
+      fetchPosts(labelFromSection(section), max).then(function (posts) {
+        if (!posts.length) { section.hidden = true; return; }
+        grid.textContent = '';
+        posts.forEach(function (p) { grid.appendChild(buildCard(p, { heading: 'h3', small: true })); });
+      }).catch(function () {
+        grid.textContent = '';
+        var msg = el('p', 'ink-topic__error', str('loadError', 'These articles could not be loaded.') + ' ');
+        var more = $('.ink-section-title__more', section);
+        if (more) {
+          var a = el('a', null, str('browse', 'Browse all'));
+          a.href = more.href;
+          msg.appendChild(a);
+        }
+        grid.appendChild(msg);
+      });
+    })();
+  }
+  var topics = $$('.ink-topic');
+  if (topics.length) {
+    whenVisible(topics[0].parentNode, function () { topics.forEach(loadTopic); });
+  }
+
+  // Related posts on articles
+  var related = d.getElementById('ink-related');
+  if (related) {
+    var postId = related.getAttribute('data-ink-post');
+    var wanted = Number(related.getAttribute('data-ink-max')) || Number(config.relatedCount) || 3;
+    var labels = $$('.ink-related__label', related).map(function (s) { return s.getAttribute('data-label'); }).filter(Boolean);
+    var grid = $('.ink-related__grid', related);
+    whenVisible($('.ink-article__footer') || related, function () {
+      var seen = {};
+      var picked = [];
+      seen[postId] = true;
+      var next = function (i) {
+        if (picked.length >= wanted || i >= labels.length || i > 2) return Promise.resolve();
+        return fetchPosts(labels[i], wanted + 1).then(function (posts) {
+          posts.forEach(function (p) {
+            if (!seen[p.id] && picked.length < wanted) { seen[p.id] = true; picked.push(p); }
+          });
+          return next(i + 1);
+        });
+      };
+      next(0).then(function () {
+        if (!picked.length) return;
+        picked.forEach(function (p) { grid.appendChild(buildCard(p, { heading: 'h3', showLabel: true })); });
+        related.hidden = false;
+      }).catch(function () { /* keep the section hidden */ });
+    });
+  }
+
+  /* --------------------------------------------------------------- Small things */
+  // Hide the frame of images that fail to load.
+  d.addEventListener('error', function (e) {
+    var target = e.target;
+    if (target && target.tagName === 'IMG') {
+      var frame = target.closest('.ink-card__media, .ink-hero__media, .ink-popular__thumb');
+      if (frame) frame.classList.add('is-broken');
+    }
+  }, true);
+
+  $$('[data-ink-year]').forEach(function (node) { node.textContent = String(new Date().getFullYear()); });
+})();
+//@inkora-main:end
+/*]]>*/</script>
+  </b:if>
+</body>
+</html>
